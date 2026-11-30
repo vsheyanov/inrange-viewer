@@ -47,7 +47,20 @@
     };
   }
 
-  const api={signedSide,landingPoint,totalPoint,topFlight,sideFlight};
+  // Target distance and zone radius in metres. Below the first app value, scale from zero.
+  const targetSizes = [[0, 0], [46, 7], [64, 11], [90, 16]];
+
+  function targetRadius(target) {
+    if (!Number.isFinite(target) || target < 0) return null;
+    const upperIndex = targetSizes.findIndex(([distance], index) => index > 0 && target <= distance);
+    const index = upperIndex < 0 ? targetSizes.length - 1 : upperIndex;
+    const [near, nearRadius] = targetSizes[index - 1];
+    const [far, farRadius] = targetSizes[index];
+    const radius = nearRadius + (target - near) / (far - near) * (farRadius - nearRadius);
+    return Math.max(1, radius);
+  }
+
+  const api={signedSide,landingPoint,totalPoint,topFlight,sideFlight,targetRadius};
   if(typeof module!=='undefined' && module.exports)module.exports=api;
   else root.ShotMath=api;
 })(typeof window!=='undefined'?window:this);

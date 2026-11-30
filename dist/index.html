@@ -22,20 +22,30 @@
         <div class="chart-header">
           <h1 id="chart-title">Shot map</h1>
           <div class="chart-view-controls">
-            <label class="club-filter" for="club-filter">Club
-              <select id="club-filter"><option value="">All clubs</option></select>
-            </label>
+            <div class="chart-filter-controls">
+              <label class="chart-filter" for="distance-filter">
+                <span class="chart-filter-label">Distance</span>
+                <select id="distance-filter"><option value="">All distances</option></select>
+              </label>
+              <label class="chart-filter" for="club-filter">
+                <span class="chart-filter-label">Club</span>
+                <select id="club-filter"><option value="">All clubs</option></select>
+              </label>
+            </div>
             <div class="segments" role="group" aria-label="Chart view"><button data-view="range" class="active" aria-pressed="true">Top</button><button data-view="side" aria-pressed="false">Side</button><button data-view="sequence" aria-pressed="false">Shot sequence</button></div>
           </div>
         </div>
         <div class="chart-tools">
-          <div class="legend"><span class="legend-dot"></span><span id="legend-label">Carry distance</span><span class="legend-selected"></span><span>Selected shot</span></div>
+          <div class="legend" id="club-legend"></div>
           <div class="chart-options">
             <label class="show-all" id="show-all-option"><input type="checkbox" id="show-all"> Show all</label>
             <div class="segments small" aria-label="Distance measurement"><button data-metric="carry" class="active" aria-pressed="true">Carry</button><button data-metric="total" aria-pressed="false">Total</button></div>
           </div>
         </div>
-        <div id="chart" class="chart" aria-label="Interactive shot distance graph"></div>
+        <div class="chart">
+          <div id="chart" class="chart-plot" aria-label="Interactive shot distance graph" tabindex="-1"></div>
+          <output id="target-count" class="target-count" title="Counts shots with a recorded sideways offset and enough distance data for the selected measurement." hidden></output>
+        </div>
         <div class="chart-caption"><span id="chart-note">Sideways position is unknown. All shots are aligned to the aim line to show distance only.</span><div class="segments small units" aria-label="Distance units"><button data-unit="m" class="active" aria-pressed="true">m</button><button data-unit="yd" aria-pressed="false">yd</button></div></div>
       </section>
       <aside class="detail-card" aria-labelledby="detail-title"><div class="detail-head"><p class="eyebrow">SELECTED SHOT</p><div class="arrows"><button id="prev" aria-label="Previous shot">←</button><button id="next" aria-label="Next shot">→</button></div></div><div id="detail" aria-live="polite"></div><div class="detail-foot"><span class="tiny-ball"></span><p>Choose a dot or a shot below<br>to explore the numbers.</p></div></aside>

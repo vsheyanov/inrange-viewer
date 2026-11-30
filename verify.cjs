@@ -2,7 +2,15 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const shotMath=require('./dist/shot-math.js');
-const {signedSide,landingPoint,totalPoint}=shotMath;
+const {signedSide,landingPoint,totalPoint,targetRadius}=shotMath;
+assert.equal(targetRadius(46), 7);
+assert.equal(targetRadius(64), 11);
+assert.equal(targetRadius(90), 16);
+assert.equal(targetRadius(55), 9);
+assert.equal(targetRadius(77), 13.5);
+assert.equal(targetRadius(23), 3.5);
+assert.equal(targetRadius(116), 21);
+assert.equal(targetRadius(0), 1);
 assert.equal(signedSide('30L'),-30);
 assert.equal(signedSide('14°R'),14);
 assert.equal(signedSide('0°'),0);
@@ -34,24 +42,29 @@ vm.createContext(context);
 for (const script of ['data', 'shot-share', 'app']) vm.runInContext(fs.readFileSync('./dist/'+script+'.js','utf8'),context);
 assert.match(element('#stats').innerHTML,/2 clubs/);
 assert.equal(element('#shot-count').textContent, '6 shots');
-assert.match(element('#detail').innerHTML,/7 m left at landing/);
-assert.match(element('#detail').innerHTML,/5° right/);
+assert.match(element('#detail').innerHTML, /Select a shot/);
+assert.doesNotMatch(element('#shot-table').innerHTML, /aria-current="true"/);
 let chart=element('#chart').innerHTML;
-assert.equal((chart.match(/class="point"/g)||[]).length,7);
+assert.doesNotMatch(chart, /shot-callout|flight-arc is-selected/);
+assert.equal((chart.match(/class="point"/g)||[]).length,6);
 assert.ok(!/NaN|Infinity/.test(chart));
 const point=i=>{const m=chart.match(new RegExp('data-index="'+i+'" cx="([^" ]+)" cy="([^" ]+)"'));return [Number(m[1]),Number(m[2])];};
 const centre=(45+700-26)/2;
 assert.ok(point(5)[0]<centre,'7L must appear to the left of the bay');
 assert.ok(point(0)[0]>centre,'6R must appear to the right of the bay');
-const xScale=(centre-point(5)[0])/7;
+const xScale = (700 - 45 - 26) / 120;
+const plotHeight = 430 - 55 - 65;
 const forward=Math.sqrt(83*83-7*7);
-assert.ok(Math.abs((365-point(5)[1])/forward-xScale)<1e-10,'axes must use equal distance scale');
-assert.match(chart,/Target 85 m/);
+assert.ok(Math.abs(point(5)[0] - (centre - 7 * xScale)) < 1e-10, 'the Top view uses the full plot width');
+assert.ok(Math.abs(point(5)[1] - (365 - forward * plotHeight / 160)) < 1e-10, 'forward distance uses the full plot height');
 function click(key){const b=element(key);handlers['document:click']({target:{closest(){return b;}}});}
 const shotSix = element('shot-six');
 shotSix.dataset.index = '5';
 click('shot-six');
 chart = element('#chart').innerHTML;
+assert.match(chart, /Target 85 m/);
+assert.match(element('#detail').innerHTML, /7 m left at landing/);
+assert.match(element('#detail').innerHTML, /5° right/);
 const topPath = chart.match(/class="flight-arc is-selected" d="M ([\d.]+) ([\d.]+) Q ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/);
 assert.ok(topPath, 'Top view draws a curved flight path');
 assert.ok(Number(topPath[3]) > centre, 'Shot 6 initially heads right');
@@ -91,9 +104,9 @@ assert.equal((chart.match(/class="point"/g)||[]).length,7);
 assert.match(element('#detail').innerHTML,/96/);
 assert.match(element('#detail').innerHTML,/Estimated final position/);
 assert.match(element('#chart-note').textContent,/Estimated final positions/);
-assert.match(element('#legend-label').textContent,/estimated positions/);
 const totalForward=Math.sqrt(83*83-7*7)*96/83,totalSide=-7*96/83;
-assert.ok(Math.abs((365-point(5)[1])/(point(5)[0]-centre)-totalForward/totalSide)<1e-10,'Total must preserve the bay-to-landing direction');
+assert.ok(Math.abs(point(5)[0] - (centre + totalSide * xScale)) < 1e-10, 'Total uses the same lateral scale as Carry');
+assert.ok(Math.abs(point(5)[1] - (365 - totalForward * plotHeight / 180)) < 1e-10, 'Total projects the rollout along the bay-to-landing direction');
 click('[data-metric="carry"]');
 click('[data-unit="yd"]');chart=element('#chart').innerHTML;
 assert.match(element('#detail').innerHTML,/8 yd left at landing/);
@@ -101,7 +114,7 @@ assert.ok(!/NaN|Infinity/.test(chart));
 click('[data-view="sequence"]');
 click('[data-metric="total"]');assert.match(element('#detail').innerHTML,/Total · including rollout/);
 click('[data-view="range"]');assert.match(element('#detail').innerHTML,/Total · including rollout/);
-assert.match(element('#legend-label').textContent,/estimated positions/);
+assert.doesNotMatch(element('#club-legend').innerHTML, /First landing|estimated positions/);
 click('[data-metric="carry"]');assert.match(element('#detail').innerHTML,/Carry · first landing/);
 const original = [
   'Shot #,Club,Carry Dist. Range (m),Total Dist. Range (m),Launch Direction',
@@ -113,7 +126,7 @@ vm.runInContext('loadSession(normalize(parseCSV('+JSON.stringify(original)+')), 
 assert.match(element('#chart-note').textContent,/unknown sideways positions/);
 assert.ok(!/NaN|Infinity/.test(element('#chart').innerHTML));
 element('#reset').onclick();assert.equal(element('#source-name').textContent,'Demo session');
-assert.match(element('#detail').innerHTML,/8 yd left at landing/);
+assert.match(element('#detail').innerHTML, /Select a shot/);
 click('[data-unit="m"]');
 vm.runInContext(`
   loadSession(normalize(window.INITIAL_ROWS.slice(0, 3).map((row, index) => ({
@@ -126,6 +139,7 @@ vm.runInContext(`
 const chooseClub = value => handlers['#club-filter:change']({target:{value}});
 assert.match(element('#club-filter').innerHTML, /7-iron \(2\)/);
 assert.match(element('#club-filter').innerHTML, /9-iron \(1\)/);
+vm.runInContext('select(2)', context);
 chooseClub('7i');
 assert.equal(element('#club-filter').value, '7i');
 assert.equal(element('#shot-count').textContent, '2 of 3 shots');
@@ -138,6 +152,9 @@ assert.equal(countArcs(), 2);
 click('[data-view="side"]');
 assert.equal(countArcs(), 2);
 chooseClub('9i');
+assert.match(element('#detail').innerHTML, /Select a shot/);
+assert.equal(element('#next').disabled, false);
+element('#next').onclick();
 assert.match(element('#detail').innerHTML, /Shot 2/);
 assert.equal(element('#prev').disabled, true);
 assert.equal(element('#next').disabled, true);
@@ -152,6 +169,9 @@ assert.equal(element('#club-tag').textContent, '2 clubs');
 chooseClub('9i');
 
 async function verifyImport() {
+  await handlers['#upload:change']({target:{files:[{name:'invalid.csv',size:3,text:async()=> 'bad'}]}});
+  assert.equal(element('#message').hidden, false);
+  assert.match(element('#message').textContent, /Add a CSV/);
   await handlers['#upload:change']({target:{
     files:[{name:'new-session.csv',size:original.length,text:async()=>original}],
     value:'new-session.csv'
@@ -160,6 +180,10 @@ async function verifyImport() {
   assert.equal(element('#shot-count').textContent, '3 shots');
   assert.doesNotMatch(element('#club-filter').innerHTML, /9-iron/);
   assert.equal(element('#source-name').textContent, 'new-session.csv');
+  assert.match(element('#detail').innerHTML, /Select a shot/);
+  assert.doesNotMatch(element('#chart').innerHTML, /shot-callout/);
+  assert.equal(element('#message').hidden, true);
+  assert.equal(element('#message').textContent, '');
   element('#reset').onclick();
   assert.equal(element('#club-filter').value, '');
   assert.equal(element('#shot-count').textContent, '6 shots');
@@ -248,6 +272,7 @@ function verifyTopViewWidth() {
   click('[data-unit="m"]');
   chart = element('#chart').innerHTML;
   const [left, width] = chart.match(/<clipPath id="top-view-bounds"><rect x="([^"]+)" width="([^"]+)"/).slice(1).map(Number);
+  assert.deepEqual([left, width], [45, 700 - 45 - 26]);
   assert.match(chart, /60L<\/text>/);
   assert.match(chart, /60R<\/text>/);
   assert.doesNotMatch(chart, /80L<\/text>|data-index="2"/);
@@ -270,4 +295,278 @@ function verifyTopViewWidth() {
   console.log('Passed fixed Top view bounds in metres and yards, edge shots, cropped trajectories, and outliers in the shot list.');
 }
 
-verifyImport().then(verifySharing).then(verifyTopViewWidth).catch(error => { console.error(error); process.exitCode=1; });
+function verifyDistanceAndClubFilters() {
+  vm.runInContext(`
+    const filterFixture = [
+      ['7i', 120, 10, '4L'],
+      ['9i', 85, 8, '3R'],
+      ['PW', 85, 9, '4R'],
+      ['7i', 85, 11, '3L'],
+      ['5i', null, 12, '8R']
+    ].map(([club, target, apex, offset]) => ({
+      Club: club,
+      'Target (m)': target,
+      'Carry Dist. Range (m)': 80,
+      'Total Dist. Range (m)': 93,
+      'Apex (m)': apex,
+      'Launch Angle (deg)': 18,
+      'Launch Direction': '2R',
+      'From Centre (m)': offset
+    }));
+    loadSession(normalize(filterFixture), 'distance-filter.csv');
+  `, context);
+  const chooseDistance = value => handlers['#distance-filter:change']({target:{value}});
+  click('[data-view="range"]');
+  click('[data-unit="m"]');
+  showAll(true);
+  const distances = element('#distance-filter');
+  assert.match(distances.innerHTML, /All distances.*85 m.*120 m.*Unknown distance/);
+  vm.runInContext('select(1)', context);
+  assert.match(element('#chart').innerHTML, /shot-callout/);
+  chooseDistance('85');
+  assert.doesNotMatch(element('#chart').innerHTML, /shot-callout|flight-arc is-selected/);
+  assert.match(element('#detail').innerHTML, /Select a shot/);
+  assert.doesNotMatch(element('#shot-table').innerHTML, /aria-current="true"/);
+  const selector = element('#club-filter');
+  assert.match(selector.innerHTML, /All clubs.*9-iron \(1\).*PW \(1\).*7-iron \(1\)/);
+  assert.doesNotMatch(selector.innerHTML, /5-iron/);
+  assert.equal(element('#shot-count').textContent, '3 of 5 shots');
+  assert.doesNotMatch(element('#shot-table').innerHTML, /Select shot [15]/);
+  assert.match(element('#chart').innerHTML, /Target 85 m/);
+  assert.equal(element('#target-count').hidden, false);
+
+  const chartColors = () => [...element('#chart').innerHTML.matchAll(/<circle class="point"[^>]+fill="([^"]+)"/g)]
+    .map(match => match[1]);
+  const colors = [...new Set(chartColors())];
+  assert.equal(colors.length, 3);
+  for (const color of colors) {
+    assert.ok(element('#club-legend').innerHTML.includes('background-color:' + color));
+    assert.match(element('#chart').innerHTML, new RegExp('<path class="flight-arc[^>]+stroke="' + color + '"'));
+    assert.match(element('#chart').innerHTML, new RegExp('<line class="flight-rollout[^>]+stroke="' + color + '"'));
+  }
+  click('[data-view="side"]');
+  assert.deepEqual([...new Set(chartColors())], colors);
+  click('[data-view="sequence"]');
+  assert.deepEqual([...new Set(chartColors())], colors);
+
+  chooseClub('PW');
+  assert.equal(element('#shot-count').textContent, '1 of 5 shots');
+  assert.ok(chartColors().every(color => color === colors[1]));
+  click('[data-unit="yd"]');
+  assert.equal(distances.value, '85');
+  assert.match(distances.innerHTML, /92\.96 yd/);
+  chooseDistance('120');
+  assert.equal(selector.value, '');
+  assert.match(selector.innerHTML, /All clubs.*7-iron \(1\)/);
+  chooseDistance('unknown');
+  assert.match(selector.innerHTML, /5-iron \(1\)/);
+  chooseDistance('');
+  assert.equal(element('#shot-count').textContent, '5 shots');
+  chooseClub('7i');
+  chooseDistance('85');
+  assert.equal(selector.value, '7i');
+  assert.equal(element('#shot-count').textContent, '1 of 5 shots');
+  element('#reset').onclick();
+  assert.equal(distances.value, '');
+  assert.equal(selector.value, '');
+  console.log('Passed distance-first filtering, three club colours and their legend, unit changes, and filter reset.');
+}
+
+function verifyTargetZone() {
+  const chooseDistance = value => handlers['#distance-filter:change']({target:{value}});
+  const markup = () => element('#chart').innerHTML;
+  const ring = () => markup().match(/<ellipse class="target-zone" cx="([^"]+)" cy="([^"]+)" rx="([^"]+)" ry="([^"]+)"/);
+  const assertRingFits = () => {
+    const [, cx, cy, rx, ry] = ring().map(Number);
+    const [, left, width, top, height] = markup().match(/<clipPath id="top-view-bounds"><rect x="([^"]+)" width="([^"]+)" y="([^"]+)" height="([^"]+)"/).map(Number);
+    assert.ok(cx - rx > left && cx + rx < left + width, 'the ring fits between the left and right plot edges');
+    assert.ok(cy - ry > top && cy + ry < top + height, 'the ring fits between the top and bottom plot edges');
+  };
+  click('[data-view="range"]');
+  click('[data-unit="m"]');
+  assert.equal(ring(), null);
+
+  chooseDistance('85');
+  assert.match(markup(), /Target 85 m.*r 15 m/);
+  const [centreX, centreY, shortRadius] = ring().slice(1).map(Number);
+  assert.match(markup(), new RegExp(`<circle cx="${centreX}" cy="${centreY}" r="6"`));
+  assert.ok(Math.abs(shortRadius - targetRadius(85) * (700 - 45 - 26) / 120) < 1e-10);
+
+  chooseDistance('140');
+  assert.match(markup(), /Target 140 m.*r 25\.6 m/);
+  const farRadius = Number(ring()[3]);
+  assert.ok(farRadius > shortRadius);
+  click('[data-unit="yd"]');
+  assert.match(markup(), /r 28 yd/);
+  assert.equal(Number(ring()[3]), farRadius);
+  click('[data-view="side"]');
+  assert.equal(ring(), null);
+
+  click('[data-view="range"]');
+  vm.runInContext(`
+    loadSession(normalize([
+      {'Target (m)': 10, 'Carry Dist. Range (m)': 12},
+      {'Target (m)': 350, 'Carry Dist. Range (m)': 260},
+      {'Target (m)': 46, 'Carry Dist. Range (m)': 42, 'From Centre (m)': '2R'},
+      {'Target (m)': 46, 'Carry Dist. Range (m)': 45, 'From Centre (m)': '4L'},
+      {'Target (m)': 0, 'Carry Dist. Range (m)': 1},
+      {'Carry Dist. Range (m)': 19}
+    ]), 'target-zones.csv');
+  `, context);
+  click('[data-unit="m"]');
+  chooseDistance('10');
+  assert.match(markup(), /Target 10 m.*r 1\.5 m/);
+  chooseDistance('350');
+  assertRingFits();
+  assert.match(markup(), /80L<\/text>/);
+
+  context.window.innerWidth = 402;
+  element('#chart').clientWidth = 320;
+  chooseDistance('46');
+  assertRingFits();
+  assert.match(markup(), /7\.5L<\/text>/);
+  assert.match(markup(), /7\.5R<\/text>/);
+  assert.match(markup(), /Target 46 m.*r 7 m/);
+  assert.equal(element('#target-count').textContent, '2/2 in target');
+  chooseDistance('0');
+  assertRingFits();
+  context.window.innerWidth = 1100;
+  element('#chart').clientWidth = 700;
+  chooseDistance('unknown');
+  assert.equal(ring(), null);
+  console.log('Passed target zone sizing, unit changes, and full ring visibility on mobile and desktop.');
+}
+
+function verifyShotLabelDismissal() {
+  vm.runInContext(`
+    loadSession(normalize([{
+      'Shot #': '19', 'Carry Dist. Range (m)': 42, 'Total Dist. Range (m)': 50,
+      'From Centre (m)': '4L', 'Launch Direction': '2R'
+    }]), 'callout.csv');
+  `, context);
+  click('[data-view="range"]');
+  click('[data-metric="carry"]');
+  click('[data-unit="m"]');
+  const chartElement = element('#chart');
+  assert.doesNotMatch(chartElement.innerHTML, /shot-callout/);
+  const pointTarget = {closest: selector => selector === '[data-index]' ? pointTarget : null, dataset:{index:'0'}};
+  handlers['#chart:click']({target:pointTarget});
+  assert.match(chartElement.innerHTML, /#19 · 42 m/);
+
+  const label = {closest: selector => selector === '.shot-callout' ? label : null};
+  handlers['#chart:click']({target:label});
+  assert.doesNotMatch(chartElement.innerHTML, /shot-callout|#19 · 42 m/);
+  assert.match(chartElement.innerHTML, /class="flight-arc is-selected"/);
+  assert.match(chartElement.innerHTML, /class="point" data-index="0"[^>]+r="6"/);
+  assert.match(element('#detail').innerHTML, /Shot 19/);
+
+  handlers['#chart:click']({target:pointTarget});
+  assert.match(chartElement.innerHTML, /#19 · 42 m/);
+  let restoredFocus = false;
+  chartElement.focus = () => { restoredFocus = true; };
+  handlers['#chart:keydown']({target:label,key:'Enter',preventDefault(){}});
+  assert.doesNotMatch(chartElement.innerHTML, /shot-callout/);
+  assert.equal(restoredFocus, true);
+  console.log('Passed click and keyboard dismissal of the shot label, with the selected shot preserved.');
+}
+
+function verifyTargetCount() {
+  vm.runInContext(`
+    const targetCountFixture = [
+      ['7i', 90, 110, '0', 90],
+      ['7i', 70, 90, '0', 90],
+      ['9i', 100, 106, '0', 90],
+      ['9i', 80, 80, '13R', 90],
+      ['9i', 90, null, '0', 90],
+      ['9i', 90, 90, null, 90],
+      ['9i', null, 90, '0', 90],
+      ['PW', 70, 70, null, 70]
+    ].map(([club, carry, total, offset, target]) => ({
+      Club: club,
+      'Carry Dist. Range (m)': carry,
+      'Total Dist. Range (m)': total,
+      'From Centre (m)': offset,
+      'Target (m)': target
+    }));
+    loadSession(normalize(targetCountFixture), 'target-count.csv');
+  `, context);
+  const chooseDistance = value => handlers['#distance-filter:change']({target:{value}});
+  const output = element('#target-count');
+  click('[data-view="range"]');
+  click('[data-metric="carry"]');
+  assert.equal(output.hidden, true);
+
+  chooseDistance('90');
+  assert.equal(output.hidden, false);
+  assert.equal(output.textContent, '3/5 in target');
+  const chartElement = element('#chart');
+  chartElement.clientWidth = 320;
+  handlers['window:resize']();
+  assert.match(chartElement.innerHTML, /y="64"[^>]+>FRONT OF BAY/);
+  chartElement.clientWidth = 700;
+  click('[data-metric="total"]');
+  assert.equal(output.textContent, '2/4 in target');
+  chooseClub('9i');
+  assert.equal(output.textContent, '1/2 in target');
+  click('[data-unit="yd"]');
+  assert.equal(output.textContent, '1/2 in target');
+  click('[data-view="side"]');
+  assert.equal(output.hidden, true);
+  click('[data-view="range"]');
+  chooseDistance('70');
+  assert.equal(output.textContent, 'No known shot positions');
+  chooseDistance('');
+  assert.equal(output.hidden, true);
+  console.log('Passed target counts for Carry and Total, distance and club filters, and shots with missing positions.');
+}
+
+function verifyMobileTopViewWidth() {
+  const chartElement = element('#chart');
+  context.window.innerWidth = 402;
+  chartElement.clientWidth = 320;
+  vm.runInContext(`
+    loadSession(normalize([
+      {'Club':'7i', 'Carry Dist. Range (m)':100, 'Total Dist. Range (m)':120, 'From Centre (m)':'14.25L'},
+      {'Club':'9i', 'Carry Dist. Range (m)':100, 'Total Dist. Range (m)':120, 'From Centre (m)':'80R'},
+      {'Club':'PW', 'Carry Dist. Range (m)':100, 'Total Dist. Range (m)':120}
+    ]), 'mobile-width.csv');
+  `, context);
+  click('[data-view="range"]');
+  click('[data-unit="m"]');
+  click('[data-metric="carry"]');
+  chart = chartElement.innerHTML;
+  assert.match(chart, /14\.25L<\/text>/);
+  assert.match(chart, /80R<\/text>/);
+  assert.equal(point(0)[0], 45);
+  assert.equal(point(1)[0], 320 - 26);
+  assert.doesNotMatch(element('#chart-note').textContent, /outside 60 m/);
+
+  click('[data-metric="total"]');
+  chart = chartElement.innerHTML;
+  assert.match(chart, /17\.1L<\/text>/);
+  assert.match(chart, /96R<\/text>/);
+  assert.equal(point(0)[0], 45);
+  assert.equal(point(1)[0], 320 - 26);
+
+  chooseClub('9i');
+  chart = chartElement.innerHTML;
+  assert.match(chart, /x="45" y="382"[^>]+>0<\/text>/);
+  assert.match(chart, /96R<\/text>/);
+  assert.equal(point(0)[0], 320 - 26);
+  chooseClub('PW');
+  chart = chartElement.innerHTML;
+  assert.match(chart, /5L<\/text>/);
+  assert.match(chart, /5R<\/text>/);
+  assert.equal(point(0)[0], (45 + 320 - 26) / 2);
+
+  context.window.innerWidth = 1100;
+  chartElement.clientWidth = 700;
+  handlers['window:resize']();
+  assert.match(chartElement.innerHTML, /60L<\/text>/);
+  console.log('Passed exact mobile bounds for Carry and Total, one-sided and centred shots, and desktop bounds.');
+}
+
+verifyImport().then(verifySharing).then(verifyTopViewWidth).then(verifyDistanceAndClubFilters).then(verifyTargetZone).then(verifyShotLabelDismissal).then(verifyTargetCount).then(verifyMobileTopViewWidth).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
