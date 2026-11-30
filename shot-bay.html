@@ -397,6 +397,7 @@ const average = values => values.length ? values.reduce((a,b)=>a+b,0)/values.len
 const clubName = s => /^\d+i$/i.test(s) ? s.slice(0,-1)+'-iron' : s;
 const sideLabel = (n,angle=false) => n===null?'Unknown':n===0?(angle?'0° · straight':'On centre'):fmt(angle?Math.abs(n):convert(Math.abs(n)))+(angle?'°':' '+unit)+' '+(n<0?'left':'right');
 const mapPoint = s => metric==='total'?ShotMath.totalPoint(s.carry,s.offset,s.total):ShotMath.landingPoint(s.carry,s.offset);
+const topViewLimitMetres = 60;
 function stat(label,value,suffix,sub) { return `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}<small>${suffix}</small></div><div class="stat-sub">${sub}</div></div>`; }
 function renderClubSelector() {
   const counts = new Map();
@@ -485,6 +486,9 @@ function flightCaption(shot, flight) {
   else notes.push('The selected shot needs a launch direction, carry distance, and landing offset to draw a top arc.');
   if (metric === 'total' && mapPoint(shot)?.known) notes.push('Estimated final positions assume straight rollout along the bay-to-landing line.');
   if (shots.some(s => mapPoint(s)?.known === false)) notes.push('Shots with unknown sideways positions are aligned to the aim line.');
+  if (shots.some(s => Math.abs(mapPoint(s)?.x ?? 0) > topViewLimitMetres)) {
+    notes.push(`Shots outside ${dist(topViewLimitMetres)} ${unit} left or right are available in the shot list.`);
+  }
   return notes.join(' ');
 }
 
@@ -522,49 +526,61 @@ function renderChart() {
   const targets=view==='range'?shots.map(s=>convert(s.target)).filter(n=>n!==null&&n>=0):[];
   const carryExtent = view === 'sequence' ? [] : shots.map(s => convert(s.carry) ?? 0);
   const max=Math.max(20,Math.ceil(Math.max(0,...vals,...targets,...carryExtent)*1.14/20)*20);
-  const maxOffset = view === 'range' ? Math.max(10, ...shots.map(s => {
-    const arc = topFlight(s);
-    return convert(Math.max(Math.abs(mapPoint(s)?.x ?? 0), Math.abs(s.offset ?? 0), Math.abs(arc?.control.x ?? 0)));
-  })) : 0;
-  const scale=view==='range'?Math.min(plotH/max,(W-pad.l-pad.r)/(2*(maxOffset+8))):plotH/max;
+  const isTopView = view === 'range';
+  const lateralLimit = convert(topViewLimitMetres);
+  const plotWidth = W - pad.l - pad.r;
+  const scale = isTopView ? Math.min(plotH / max, plotWidth / (2 * lateralLimit)) : plotH / max;
   if (!Number.isFinite(max) || !Number.isFinite(scale) || scale <= 0) {
     chart.innerHTML = '';
     return;
   }
   const y=n=>bottom-n*scale;
+  const mid = pad.l + plotWidth / 2;
+  const axisLeft = isTopView ? mid - lateralLimit * scale : pad.l;
+  const axisRight = isTopView ? mid + lateralLimit * scale : W - pad.r;
   const step=max>160?Math.max(40, Math.ceil(max / 800) * 40):20;
   const chartName = {range: 'Top view of estimated ball flight', side: 'Side view of estimated ball flight', sequence: 'Shot sequence distance graph'}[view];
   let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${chartName}, ${unit}. Use the shot list below to select individual shots.">`;
-  svg+=`<defs><pattern id="stripes" width="${W}" height="${plotH/6}" patternUnits="userSpaceOnUse"><rect width="${W}" height="${plotH/12}" fill="#f2e6f0" fill-opacity=".6"/></pattern></defs><rect x="0" y="${pad.t}" width="${W}" height="${plotH}" fill="url(#stripes)"/>`;
+  svg+=`<defs><pattern id="stripes" width="${W}" height="${plotH/6}" patternUnits="userSpaceOnUse"><rect width="${W}" height="${plotH/12}" fill="#f2e6f0" fill-opacity=".6"/></pattern>`;
+  if (isTopView) svg += `<clipPath id="top-view-bounds"><rect x="${axisLeft}" width="${axisRight - axisLeft}" height="${H}"/></clipPath>`;
+  svg += `</defs><rect x="${isTopView ? axisLeft : 0}" y="${pad.t}" width="${isTopView ? axisRight - axisLeft : W}" height="${plotH}" fill="url(#stripes)"/>`;
   if (view !== 'side') {
-  for(let n=0;n<=max;n+=step)svg+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(n)}" y2="${y(n)}" stroke="#e8d9e5" stroke-dasharray="${n?'3 5':'0'}"/><text x="${pad.l-15}" y="${y(n)+4}" text-anchor="end" fill="#785e74" font-size="10">${n}</text>`;
-  svg+=`<text x="${pad.l-15}" y="${pad.t-21}" text-anchor="end" fill="#785e74" font-size="10">${unit}</text>`;
+    for(let n=0;n<=max;n+=step)svg+=`<line x1="${axisLeft}" x2="${axisRight}" y1="${y(n)}" y2="${y(n)}" stroke="#e8d9e5" stroke-dasharray="${n?'3 5':'0'}"/><text x="${axisLeft-15}" y="${y(n)+4}" text-anchor="end" fill="#785e74" font-size="10">${n}</text>`;
+    svg+=`<text x="${axisLeft-15}" y="${pad.t-21}" text-anchor="end" fill="#785e74" font-size="10">${unit}</text>`;
   }
   let position;
-  if(view==='range') {
-    const mid=(pad.l+W-pad.r)/2;
+  if (isTopView) {
     const x=n=>mid+n*scale;
-    position=s=>{const p=mapPoint(s);return p?[x(convert(p.x)),y(convert(p.y))]:null;};
-    const lateralBound=(W-pad.l-pad.r)/2/scale;
-    if (!Number.isFinite(lateralBound)) {
-      chart.innerHTML = '';
-      return;
-    }
-    const lateralStep=Math.max(20, Math.ceil(lateralBound / 200) * 20);
-    for(let n=Math.ceil(-lateralBound/lateralStep)*lateralStep;n<=lateralBound;n+=lateralStep){svg+=`<line x1="${x(n)}" x2="${x(n)}" y1="${pad.t}" y2="${bottom}" stroke="#e8d9e5" stroke-dasharray="3 5"/><text x="${x(n)}" y="${bottom+17}" text-anchor="middle" fill="#785e74" font-size="10">${n===0?'0':Math.abs(n)+(n<0?'L':'R')}</text>`;}
-    svg+=`<line x1="${mid}" x2="${mid}" y1="${pad.t-5}" y2="${bottom}" stroke="#bf92b2" stroke-dasharray="4 6"/><path d="M ${mid-4} 24 L ${mid} 17 L ${mid+4} 24" fill="none" stroke="#765271" stroke-width="1.5"/><text x="${mid}" y="39" text-anchor="middle" font-size="10" letter-spacing="2" fill="#765271">FRONT OF BAY</text><text x="${pad.l+10}" y="${bottom+46}" font-size="10" fill="#785e74">LEFT (${unit})</text><text x="${W-pad.r-10}" y="${bottom+46}" text-anchor="end" font-size="10" fill="#785e74">RIGHT (${unit})</text><rect x="${mid-34}" y="${bottom+28}" width="68" height="27" rx="5" fill="#4e294a"/><circle cx="${mid-15}" cy="${bottom+41}" r="3" fill="#f9b9d7"/><text x="${mid+6}" y="${bottom+45}" text-anchor="middle" font-size="10" fill="#fff3fa">YOU</text>`;
     const project = p => [x(convert(p.x)), y(convert(p.y))];
+    position = s => {
+      const p = mapPoint(s);
+      if (!p) return null;
+      const projected = project(p);
+      return projected.every(Number.isFinite) ? projected : null;
+    };
+    const lateralStep = axisRight - axisLeft < 150 ? topViewLimitMetres : 20;
+    for (let offset = -topViewLimitMetres; offset <= topViewLimitMetres; offset += lateralStep) {
+      const tickX = x(convert(offset));
+      const label = offset === 0 ? '0' : dist(Math.abs(offset)) + (offset < 0 ? 'L' : 'R');
+      svg += `<line x1="${tickX}" x2="${tickX}" y1="${pad.t}" y2="${bottom}" stroke="#e8d9e5" stroke-dasharray="3 5"/><text x="${tickX}" y="${bottom+17}" text-anchor="middle" fill="#785e74" font-size="10">${label}</text>`;
+    }
+    svg+=`<line x1="${mid}" x2="${mid}" y1="${pad.t-5}" y2="${bottom}" stroke="#bf92b2" stroke-dasharray="4 6"/><path d="M ${mid-4} 24 L ${mid} 17 L ${mid+4} 24" fill="none" stroke="#765271" stroke-width="1.5"/><text x="${mid}" y="39" text-anchor="middle" font-size="10" letter-spacing="2" fill="#765271">FRONT OF BAY</text><text x="${pad.l+10}" y="${bottom+46}" font-size="10" fill="#785e74">LEFT (${unit})</text><text x="${W-pad.r-10}" y="${bottom+46}" text-anchor="end" font-size="10" fill="#785e74">RIGHT (${unit})</text><rect x="${mid-34}" y="${bottom+28}" width="68" height="27" rx="5" fill="#4e294a"/><circle cx="${mid-15}" cy="${bottom+41}" r="3" fill="#f9b9d7"/><text x="${mid+6}" y="${bottom+45}" text-anchor="middle" font-size="10" fill="#fff3fa">YOU</text>`;
+    svg += '<g clip-path="url(#top-view-bounds)">';
     for (const flightShot of flightShots) {
       const topArc = topFlight(flightShot);
       if (!topArc) continue;
       const isSelected = flightShot === shot;
+      const control = project(topArc.control);
       const landing = project(topArc.landing);
-      svg += flightPath(`M ${mid} ${bottom} Q ${project(topArc.control).join(' ')} ${landing.join(' ')}`, isSelected);
-      if (metric === 'total' && flightShot.total > flightShot.carry) {
-        svg += rolloutLine(landing, position(flightShot), isSelected);
+      if (!control.every(Number.isFinite)) continue;
+      svg += flightPath(`M ${mid} ${bottom} Q ${control.join(' ')} ${landing.join(' ')}`, isSelected);
+      const finalPosition = metric === 'total' && flightShot.total > flightShot.carry ? position(flightShot) : null;
+      if (finalPosition) {
+        svg += rolloutLine(landing, finalPosition, isSelected);
         if (isSelected) svg += `<circle cx="${landing[0]}" cy="${landing[1]}" r="3" fill="#fff" stroke="#b52264"><title>First landing</title></circle>`;
       }
     }
+    svg += '</g>';
     if(shot.target!==null&&shot.target>=0){const ty=y(convert(shot.target));svg+=`<circle cx="${mid}" cy="${ty}" r="6" fill="none" stroke="#ab638f"/><circle cx="${mid}" cy="${ty}" r="2" fill="#ab638f"/><text x="${mid+13}" y="${ty+4}" fill="#7b4e73" font-size="10">Target ${dist(shot.target)} ${unit}</text>`;}
   } else if (view === 'side') {
     const tallest = Math.max(0, ...shots.map(s => convert(s.apex) ?? 0));
@@ -616,10 +632,17 @@ function renderChart() {
     indices.forEach(i=>svg+=`<text x="${x(i)}" y="${bottom+23}" text-anchor="middle" fill="#785e74" font-size="10">${esc(shots[i].id)}</text>`);
     svg+=`<text x="${(pad.l+W-pad.r)/2}" y="${H-14}" text-anchor="middle" fill="#785e74" letter-spacing="1.5" font-size="9">SHOT NUMBER</text>`;
   }
-  const point=(s,i,isSelected=false)=>{if(s[metric]===null)return '';const p=position(s,i);if(!p)return '';const [x,cy]=p;return `<circle class="point" data-index="${i}" cx="${x}" cy="${cy}" r="${isSelected?6:4.5}" fill="${isSelected?'#bf256e':'#a777a2'}" fill-opacity="${isSelected?1:.65}" stroke="${isSelected?'#fff':'#895e84'}" stroke-width="${isSelected?2:.7}"><title>Shot ${esc(s.id)} · ${dist(s[metric])} ${unit} · ${view==='range'&&metric==='total'?(mapPoint(s)?.known?'estimated final position: '+sideLabel(mapPoint(s).x):'final sideways position unknown'):(s.offset===null?'sideways position unknown':sideLabel(s.offset)+' at landing')}</title></circle>`;};
+  const visiblePosition = (s, i) => {
+    if (s[metric] === null) return null;
+    const p = position(s, i);
+    if (p && isTopView && (p[0] < axisLeft || p[0] > axisRight)) return null;
+    return p;
+  };
+  const point=(s,i,isSelected=false)=>{const p=visiblePosition(s,i);if(!p)return '';const [x,cy]=p;return `<circle class="point" data-index="${i}" cx="${x}" cy="${cy}" r="${isSelected?6:4.5}" fill="${isSelected?'#bf256e':'#a777a2'}" fill-opacity="${isSelected?1:.65}" stroke="${isSelected?'#fff':'#895e84'}" stroke-width="${isSelected?2:.7}"><title>Shot ${esc(s.id)} · ${dist(s[metric])} ${unit} · ${view==='range'&&metric==='total'?(mapPoint(s)?.known?'estimated final position: '+sideLabel(mapPoint(s).x):'final sideways position unknown'):(s.offset===null?'sideways position unknown':sideLabel(s.offset)+' at landing')}</title></circle>`;};
   svg+=shots.map((s,i)=>point(s,i)).join('');
   const s=shots[selected];
-  if(s && s[metric]!==null && position(s,selected)){const [px,py]=position(s,selected),labelX=Math.max(80,Math.min(W-78,px+91)),labelY=Math.max(42,py-23);svg+=`<circle cx="${px}" cy="${py}" r="12" fill="#bf256e" opacity=".14"/>`+point(s,selected,true)+`<rect x="${labelX-68}" y="${labelY-16}" width="136" height="32" rx="5" fill="white" stroke="#ebdce7"/><text x="${labelX}" y="${labelY+4}" text-anchor="middle" fill="#563950" font-size="11">#${esc(s.id)} · ${dist(s[metric])} ${unit}</text>`;}
+  const selectedPosition = s && visiblePosition(s, selected);
+  if(selectedPosition){const [px,py]=selectedPosition,labelX=Math.max(80,Math.min(W-78,px+91)),labelY=Math.max(42,py-23);svg+=`<circle cx="${px}" cy="${py}" r="12" fill="#bf256e" opacity=".14"/>`+point(s,selected,true)+`<rect x="${labelX-68}" y="${labelY-16}" width="136" height="32" rx="5" fill="white" stroke="#ebdce7"/><text x="${labelX}" y="${labelY+4}" text-anchor="middle" fill="#563950" font-size="11">#${esc(s.id)} · ${dist(s[metric])} ${unit}</text>`;}
   svg+='</svg>';chart.innerHTML=svg;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.view){view=b.dataset.view;render();}if(b.dataset.metric){metric=b.dataset.metric;render();}if(b.dataset.unit){unit=b.dataset.unit;render();}if(b.dataset.index!==undefined)select(Number(b.dataset.index),true);});

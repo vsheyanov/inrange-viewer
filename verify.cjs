@@ -235,4 +235,39 @@ async function verifySharing() {
   console.log('Passed chart-field allowlist, hosted share and copy, all three shared charts, invalid links, reset, and local file sharing.');
 }
 
-verifyImport().then(verifySharing).catch(error => { console.error(error); process.exitCode=1; });
+function verifyTopViewWidth() {
+  vm.runInContext(`
+    loadSession(normalize([
+      {'Carry Dist. Range (m)':'100', 'Total Dist. Range (m)':'100', 'From Centre (m)':'60L', 'Launch Direction':'2R'},
+      {'Carry Dist. Range (m)':'100', 'Total Dist. Range (m)':'120', 'From Centre (m)':'60R', 'Launch Direction':'3R'},
+      {'Carry Dist. Range (m)':'100', 'Total Dist. Range (m)':'115', 'From Centre (m)':'80L', 'Launch Direction':'2L'}
+    ]), 'wide.csv');
+  `, context);
+  click('[data-view="range"]');
+  click('[data-metric="carry"]');
+  click('[data-unit="m"]');
+  chart = element('#chart').innerHTML;
+  const [left, width] = chart.match(/<clipPath id="top-view-bounds"><rect x="([^"]+)" width="([^"]+)"/).slice(1).map(Number);
+  assert.match(chart, /60L<\/text>/);
+  assert.match(chart, /60R<\/text>/);
+  assert.doesNotMatch(chart, /80L<\/text>|data-index="2"/);
+  assert.match(chart, /<g clip-path="url\(#top-view-bounds\)"><path class="flight-arc/);
+  assert.equal(point(0)[0], left);
+  assert.equal(point(1)[0], left + width);
+  assert.match(element('#shot-table').innerHTML, /80 m left/);
+  assert.match(element('#chart-note').textContent, /outside 60 m left or right/);
+
+  click('[data-unit="yd"]');
+  chart = element('#chart').innerHTML;
+  assert.match(chart, /66L<\/text>/);
+  assert.match(chart, /66R<\/text>/);
+  assert.match(chart, /class="point" data-index="1"/);
+
+  click('[data-metric="total"]');
+  assert.doesNotMatch(element('#chart').innerHTML, /data-index="[12]"/);
+  click('[data-view="side"]');
+  assert.match(element('#chart').innerHTML, /class="point" data-index="2"/);
+  console.log('Passed fixed Top view bounds in metres and yards, edge shots, cropped trajectories, and outliers in the shot list.');
+}
+
+verifyImport().then(verifySharing).then(verifyTopViewWidth).catch(error => { console.error(error); process.exitCode=1; });
