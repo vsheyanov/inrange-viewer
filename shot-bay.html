@@ -211,6 +211,12 @@ main { padding-top: 16px; }
   .shared-results .stats { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 740px) {
+  .chart-card {
+    height: 90vh;
+    height: 90svh;
+    grid-template-rows: auto auto minmax(220px, 1fr) auto;
+    overflow-y: auto;
+  }
   .chart-filter-label {
     position: absolute;
     width: 1px;
@@ -655,9 +661,13 @@ function renderChart() {
   $('#chart-note').textContent = flightCaption(shot, selectedFlight, isMobile ? null : lateralBounds?.[1]);
 
   const card = $('.chart-card');
-  const cardTop = card.getBoundingClientRect().top + window.scrollY;
-  const bottomGap = 16;
-  card.style.minHeight = `${Math.max(0, window.innerHeight - cardTop - bottomGap)}px`;
+  if (isMobile) {
+    card.style.minHeight = '';
+  } else {
+    const cardTop = card.getBoundingClientRect().top + window.scrollY;
+    const bottomGap = 16;
+    card.style.minHeight = `${Math.max(0, window.innerHeight - cardTop - bottomGap)}px`;
+  }
   const chart = $('#chart');
   const W = chart.clientWidth;
   const H = chart.clientHeight;

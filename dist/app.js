@@ -210,9 +210,13 @@ function renderChart() {
   $('#chart-note').textContent = flightCaption(shot, selectedFlight, isMobile ? null : lateralBounds?.[1]);
 
   const card = $('.chart-card');
-  const cardTop = card.getBoundingClientRect().top + window.scrollY;
-  const bottomGap = 16;
-  card.style.minHeight = `${Math.max(0, window.innerHeight - cardTop - bottomGap)}px`;
+  if (isMobile) {
+    card.style.minHeight = '';
+  } else {
+    const cardTop = card.getBoundingClientRect().top + window.scrollY;
+    const bottomGap = 16;
+    card.style.minHeight = `${Math.max(0, window.innerHeight - cardTop - bottomGap)}px`;
+  }
   const chart = $('#chart');
   const W = chart.clientWidth;
   const H = chart.clientHeight;

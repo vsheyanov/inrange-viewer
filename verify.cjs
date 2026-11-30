@@ -534,6 +534,7 @@ function verifyMobileTopViewWidth() {
   click('[data-view="range"]');
   click('[data-unit="m"]');
   click('[data-metric="carry"]');
+  assert.equal(element('.chart-card').style.minHeight, '');
   chart = chartElement.innerHTML;
   assert.match(chart, /14\.25L<\/text>/);
   assert.match(chart, /80R<\/text>/);
@@ -562,6 +563,7 @@ function verifyMobileTopViewWidth() {
   context.window.innerWidth = 1100;
   chartElement.clientWidth = 700;
   handlers['window:resize']();
+  assert.equal(element('.chart-card').style.minHeight, '804px');
   assert.match(chartElement.innerHTML, /60L<\/text>/);
   console.log('Passed exact mobile bounds for Carry and Total, one-sided and centred shots, and desktop bounds.');
 }
