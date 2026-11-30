@@ -8,6 +8,7 @@ let targetFilter = '';
 let clubFilter = '';
 let clubColors = new Map();
 let showAll = false;
+let chartLayoutWidth;
 let dismissedShotLabel = null;
 let sessionSource = 'csv';
 const share = window.ShotShare;
@@ -193,7 +194,8 @@ function topViewBounds(isMobile, ringExtent) {
 function renderChart() {
   const shot = shots[selected];
   const isTopView = view === 'range';
-  const isMobile = window.innerWidth <= 740;
+  const viewportWidth = window.innerWidth;
+  const isMobile = viewportWidth <= 740;
   const displayTarget = isTopView ? targetFilter || (shot ? targetKey(shot) : 'unknown') : 'unknown';
   const target = displayTarget === 'unknown' ? null : Number(displayTarget);
   const targetRadius = targetFilter && target !== null ? ShotMath.targetRadius(target) : null;
@@ -210,6 +212,12 @@ function renderChart() {
   $('#chart-note').textContent = flightCaption(shot, selectedFlight, isMobile ? null : lateralBounds?.[1]);
 
   const card = $('.chart-card');
+  if (chartLayoutWidth !== viewportWidth) {
+    chartLayoutWidth = viewportWidth;
+    const {width, height} = window.screen ?? {};
+    const phoneScreen = width > 0 && width <= 740 && height > 0;
+    card.style.height = isMobile && phoneScreen ? `${height * 0.9}px` : '';
+  }
   if (isMobile) {
     card.style.minHeight = '';
   } else {

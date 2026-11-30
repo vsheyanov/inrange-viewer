@@ -523,6 +523,8 @@ function verifyTargetCount() {
 function verifyMobileTopViewWidth() {
   const chartElement = element('#chart');
   context.window.innerWidth = 402;
+  context.window.screen = {width:402,height:874};
+  context.window.innerHeight = 760;
   chartElement.clientWidth = 320;
   vm.runInContext(`
     loadSession(normalize([
@@ -535,6 +537,7 @@ function verifyMobileTopViewWidth() {
   click('[data-unit="m"]');
   click('[data-metric="carry"]');
   assert.equal(element('.chart-card').style.minHeight, '');
+  assert.equal(element('.chart-card').style.height, '786.6px');
   chart = chartElement.innerHTML;
   assert.match(chart, /14\.25L<\/text>/);
   assert.match(chart, /80R<\/text>/);
@@ -560,9 +563,15 @@ function verifyMobileTopViewWidth() {
   assert.match(chart, /5R<\/text>/);
   assert.equal(point(0)[0], (45 + 320 - 26) / 2);
 
+  context.window.innerHeight = 830;
+  handlers['window:resize']();
+  assert.equal(element('.chart-card').style.height, '786.6px');
+
   context.window.innerWidth = 1100;
+  context.window.innerHeight = 900;
   chartElement.clientWidth = 700;
   handlers['window:resize']();
+  assert.equal(element('.chart-card').style.height, '');
   assert.equal(element('.chart-card').style.minHeight, '804px');
   assert.match(chartElement.innerHTML, /60L<\/text>/);
   console.log('Passed exact mobile bounds for Carry and Total, one-sided and centred shots, and desktop bounds.');

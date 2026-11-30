@@ -207,7 +207,7 @@ main { padding-top: 16px; }
 @media (max-width: 740px) {
   .chart-card {
     height: 90vh;
-    height: 90svh;
+    height: 90lvh;
     grid-template-rows: auto auto minmax(220px, 1fr) auto;
     overflow-y: auto;
   }
