@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore your golf practice session, one shot at a time. A forward-facing distance map and shot-by-shot graph.">
+  <meta name="theme-color" content="#f9f3f7"><title>Inrange · Shot viewer</title>
+  <style>@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap');
+:root{--paper:#f9f3f7;--white:#fff;--ink:#281b29;--muted:#735e71;--line:#eadde7;--green:#9e285c;--lime:#f9b9d7;--orange:#bf256e}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px 'DM Sans',system-ui,sans-serif}button,input{font:inherit}button,label,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid #cd4d8b;outline-offset:4px}button{color:inherit}.topbar{height:89px;padding:0 5%;display:flex;align-items:center;border-bottom:1px solid var(--line);gap:30px}.brand{text-decoration:none;color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:20px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center}.brand-light{font-weight:400}.brand-icon{background:var(--ink);color:var(--lime);width:33px;height:33px;border-radius:50%;display:grid;place-content:center;margin-right:10px;font-size:24px;font-family:serif;letter-spacing:0}.top-note{font-size:12px;color:var(--muted);flex:1}.button{border:1px solid #decbda;background:transparent;border-radius:7px;padding:10px 16px;font-weight:600;font-size:12px;display:flex;gap:10px;align-items:center;cursor:pointer}.button:hover{background:#f9e7f0}.upload input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}main{max-width:1420px;padding:47px 5% 24px;margin:auto}.intro{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;gap:20px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.9px;margin:0 0 12px;color:var(--muted)}h1{font:650 clamp(28px,3vw,42px)/1.2 Manrope,system-ui,sans-serif;letter-spacing:-1.9px;margin:0}h1>span{color:#ba2f6d}.subtitle{font-size:14px;color:var(--muted);margin:12px 0 0}.session-tag{display:flex;align-items:center;gap:9px;background:#f7e9f2;padding:10px 13px;border-radius:6px;font-size:11px;max-width:100%;min-width:0}.status-dot{background:#bb3c72;width:6px;height:6px;border-radius:50%;flex-shrink:0}#source-name{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#club-tag{color:#765b71;border-left:1px solid #decbd9;padding-left:9px;white-space:nowrap}.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:11px;background:white;margin-bottom:25px;padding:23px 0}.stat{padding:0 27px;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat-label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}.stat-value{font:600 32px/1.4 Manrope,system-ui,sans-serif;letter-spacing:-1.3px;margin:6px 0 1px}.stat-value small{font:400 13px 'DM Sans',sans-serif;letter-spacing:0;color:var(--muted);margin-left:5px}.stat-sub{font-size:10px;color:var(--muted)}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:24px;align-items:stretch}.chart-card,.detail-card,.shots-card{background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden}.chart-header{display:flex;justify-content:space-between;align-items:center;padding:25px 25px 18px;gap:12px}.chart-header .eyebrow{font-size:9px;margin-bottom:8px}h2{font:650 18px Manrope,system-ui,sans-serif;margin:0;letter-spacing:-.45px}.segments{display:inline-flex;border-radius:6px;border:1px solid var(--line);background:#f7edf5;padding:3px;flex-shrink:0;gap:2px}.segments button{border:0;background:transparent;font-size:11px;border-radius:4px;padding:8px 10px;color:var(--muted)}.segments button.active{background:white;color:var(--ink);box-shadow:0 1px 4px #54244916;font-weight:600}.segments.small{padding:2px}.segments.small button{padding:5px 10px;font-size:10px}.chart-tools{display:flex;justify-content:space-between;align-items:center;padding:0 25px 16px;gap:10px}.legend{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:10px}.legend-dot,.legend-selected{width:7px;height:7px;display:inline-block;border-radius:50%;background:#a777a2}.legend-selected{background:var(--orange);margin-left:12px}.chart{margin:0 15px;background:#fcf5fa;border:1px solid #eedfe9;border-radius:7px;overflow:hidden}.chart svg{display:block;width:100%;height:auto;max-height:520px;min-height:330px}.chart svg text{font-family:'DM Sans',system-ui,sans-serif}.chart svg .point{cursor:pointer}.chart svg .point:focus{outline:none;stroke:#2b1728;stroke-width:3}.chart-caption{padding:17px 25px;display:flex;gap:15px;align-items:center;justify-content:space-between;min-height:73px}#chart-note{font-size:10px;color:var(--muted);line-height:1.6;max-width:470px}.detail-card{padding:26px 25px;display:flex;flex-direction:column}.detail-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}.detail-head .eyebrow{font-size:9px;margin:0}.arrows{display:flex;gap:6px}.arrows button{border:1px solid var(--line);border-radius:50%;background:white;width:26px;height:26px;line-height:20px}.arrows button:hover{background:#f5ebf3}.arrows button:disabled{color:#d9cad6;cursor:default}#detail-title{font-size:28px;letter-spacing:-1px}.club-pill{display:inline-block;font-size:10px;background:#f5e7f1;padding:5px 9px;border-radius:4px;margin-top:9px}.distance-main{padding:26px 0 21px;border-bottom:1px solid var(--line)}.distance-main .distance{font:600 50px/1.2 Manrope,sans-serif;letter-spacing:-2.5px}.distance-main .distance small{font:400 17px 'DM Sans',sans-serif;color:var(--muted);letter-spacing:0}.distance-label{font-size:11px;color:var(--muted);margin-top:6px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:23px 12px;padding:24px 0}.detail-grid dt{font-size:10px;color:var(--muted);margin-bottom:6px}.detail-grid dd{font-size:17px;margin:0;font-weight:500}.detail-grid dd small{font-size:10px;color:var(--muted);font-weight:400}.position-note{display:flex;gap:9px;align-items:flex-start;font-size:10px;line-height:1.6;color:var(--muted);padding:13px;background:#faf0f7;border-radius:6px}.position-note strong{font-weight:500;color:#67425e;display:block}.detail-foot{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);margin-top:auto;padding-top:20px;color:var(--muted)}.detail-foot p{font-size:10px;line-height:1.7;margin:0}.tiny-ball{width:20px;height:20px;border:1px solid #ddc6d8;border-radius:50%;background:radial-gradient(#ddc6d8 1px,transparent 1px);background-size:4px 4px;flex-shrink:0}.shots-card{margin-top:25px}.shots-heading{padding:24px 25px;display:flex;align-items:center;justify-content:space-between}.shots-heading .eyebrow{font-size:9px;margin-bottom:8px}.muted{color:var(--muted);font-size:11px}.table-scroll{max-height:347px;overflow:auto;scrollbar-color:#e8d6e3 #fcf7fb;scrollbar-width:thin}table{width:100%;border-collapse:collapse;text-align:right;font-size:11px;white-space:nowrap}th{position:sticky;top:0;background:#faf1f7;color:var(--muted);font-size:10px;font-weight:500;padding:12px 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);z-index:1}td{padding:12px 22px;border-bottom:1px solid #f2e8ef}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}tbody tr.selected{background:#fae9f3}tbody tr:hover{background:#fcf0f7}.shot-link{background:none;border:0;padding:0;font-size:11px;color:var(--ink);text-decoration:underline;text-decoration-color:#e4cddd;text-underline-offset:3px}.selected .shot-link{font-weight:700}.row-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--orange);margin-right:6px}.table-note{font-size:10px;color:var(--muted);padding:14px 25px;margin:0;border-top:1px solid var(--line);line-height:1.6}footer{display:flex;justify-content:space-between;gap:20px;margin-top:25px;font-size:9px;color:#735e71;line-height:1.8}.footer-dot{padding:0 9px;color:#cbb5c6}.text-button{background:none;border:0;color:var(--green);font-size:10px;text-decoration:underline}#message{padding:12px 16px;border:1px solid #e8c9db;border-radius:6px;background:#fbedf4;font-size:12px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:1500px){main{padding-left:55px;padding-right:55px}}@media(max-width:1000px){.workspace{grid-template-columns:minmax(0,1fr) 245px;gap:16px}.detail-card{padding:23px 19px}.chart-header{align-items:flex-start;flex-direction:column}.stat{padding:0 20px}.legend{font-size:9px}.chart-tools{padding-left:18px;padding-right:18px}.chart-caption{padding:13px 18px}.chart svg{min-height:360px}}@media(max-width:740px){.topbar{height:73px;padding:0 5%;gap:12px}.top-note{display:none}.brand{margin-right:auto}.intro{align-items:flex-start;flex-direction:column;margin-bottom:23px;gap:20px}main{padding-top:30px}h1{font-size:33px}.eyebrow{font-size:9px}.session-tag{font-size:10px}.stats{grid-template-columns:repeat(2,1fr);padding:0;margin-bottom:18px}.stat{padding:17px 20px}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.stat-value{font-size:28px}.workspace{grid-template-columns:1fr;gap:18px}.chart-header{padding:21px 18px 15px;flex-direction:row;flex-wrap:wrap}.chart-header h2{font-size:17px}.chart-tools{padding-top:4px}.chart svg{min-height:0;max-height:none}.chart-caption{align-items:flex-start}.legend-selected{margin-left:5px}.legend{gap:5px;font-size:9px}.detail-card{padding:22px}.detail-head{margin-bottom:12px}.distance-main{padding:15px 0}.distance-main .distance{font-size:40px}.detail-grid{grid-template-columns:repeat(4,1fr);gap:12px;padding:20px 0}.detail-grid dd{font-size:15px}.detail-foot{display:none}.position-note{margin-top:0}.shots-card{margin-top:18px}.shots-heading{padding:21px}.table-note{padding:14px 21px}th,td{padding:12px 16px}footer{flex-direction:column;gap:4px}.chart-header .segments button{padding:7px 9px}.chart svg text{font-size:11px}}
+
+.segments button:disabled{opacity:.4;cursor:not-allowed}
+
+.estimate-note{font-size:10px;line-height:1.6;color:var(--muted);margin:12px 0 0;padding:10px 0}.estimate-note strong{color:var(--ink);font-weight:500}
+
+.chart-options {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.show-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.show-all[hidden] { display: none; }
+.show-all input { margin: 0; accent-color: var(--green); }
+.flight-arc {
+  fill: none;
+  stroke: #b52264;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 5;
+  stroke-linecap: round;
+  opacity: .28;
+  pointer-events: none;
+}
+.flight-rollout { opacity: .28; }
+.flight-arc.is-selected, .flight-rollout.is-selected { opacity: .86; }
+
+.topbar {
+  display: block;
+  height: auto;
+  padding: 0;
+  background: #fffafd;
+}
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 1420px;
+  min-height: 62px;
+  margin: auto;
+  padding: 8px 5%;
+}
+.header-content .brand {
+  flex: 0 0 auto;
+  margin-right: auto;
+}
+.brand img {
+  display: block;
+  width: 108px;
+  height: auto;
+}
+.header-content .session-tag {
+  padding: 7px 10px;
+  white-space: nowrap;
+}
+#source-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-content .upload {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  background: #a3245e;
+  border-color: #a3245e;
+  color: white;
+}
+.header-content .upload:hover { background: #872050; }
+main { padding-top: 16px; }
+.chart-header {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 16px 20px 12px;
+}
+#chart-title {
+  margin: 0;
+  font-size: clamp(21px, 2.3vw, 28px);
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+.chart-tools { padding: 0 20px 12px; }
+.chart-caption { min-height: 0; padding: 12px 20px; }
+.chart-card {
+  display: grid;
+  grid-template-rows: auto auto minmax(300px, 1fr) auto;
+}
+.chart-view-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.club-filter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.club-filter select {
+  max-width: 180px;
+  min-height: 34px;
+  padding: 6px 25px 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fffafd;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.club-filter select:focus-visible {
+  outline: 3px solid #cd4d8b;
+  outline-offset: 3px;
+}
+.chart { position: relative; }
+.chart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+.summary { margin-top: 22px; }
+.summary h2 { margin: 0 0 9px; font-size: 17px; }
+.summary .stats { margin-bottom: 0; }
+.shared-results .csv-only { display: none; }
+.header-content #share { flex-shrink: 0; padding: 8px 12px; }
+
+#share-dialog {
+  width: min(460px, calc(100% - 32px));
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fffafd;
+  color: var(--ink);
+}
+#share-dialog::backdrop { background: #281b2966; }
+#share-note, #share-status { margin: 12px 0; color: var(--muted); line-height: 1.5; }
+#share-link-controls, .share-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#share-link-controls[hidden] { display: none; }
+#share-link {
+  flex: 1 1 180px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  color: var(--ink);
+  background: white;
+}
+#copy-share-link { background: #a3245e; border-color: #a3245e; color: white; }
+#copy-share-link:hover { background: #872050; }
+#download-results { color: var(--ink); text-decoration: none; }
+.share-actions { justify-content: space-between; }
+
+@media (min-width: 1500px) {
+  .header-content { padding-inline: 55px; }
+}
+@media (min-width: 741px) {
+  .shared-results .stats { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 440px) {
+  .header-content { flex-wrap: wrap; gap: 6px 10px; }
+  .header-content .session-tag { order: 1; }
+  .chart-header { gap: 10px; }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="header-content">
+      <a class="brand" href="" aria-label="Inrange shot viewer"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTM0LjIzNyIgaGVpZ2h0PSIzOS4xNzIiIHZpZXdCb3g9IjAgMCAxMzQuMjM3IDM5LjE3MiI+DQogIDxkZWZzPg0KICAgIDxjbGlwUGF0aCBpZD0iY2xpcC1wYXRoIj4NCiAgICAgIDxyZWN0IGlkPSJSZWN0YW5nbGVfOTg1NCIgZGF0YS1uYW1lPSJSZWN0YW5nbGUgOTg1NCIgd2lkdGg9IjEzNC4yMzciIGhlaWdodD0iMzkuMTcyIiBmaWxsPSJub25lIi8+DQogICAgPC9jbGlwUGF0aD4NCiAgPC9kZWZzPg0KICA8ZyBpZD0iSW5yYW5nZV9EYXJrIiBkYXRhLW5hbWU9IklucmFuZ2UgRGFyayIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjcuMTE4IDE5LjU4NikiPg0KICAgIDxnIGlkPSJJbnJhbmdlX0RhcmstMiIgZGF0YS1uYW1lPSJJbnJhbmdlIERhcmsiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC02Ny4xMTggLTE5LjU4NikiIGNsaXAtcGF0aD0idXJsKCNjbGlwLXBhdGgpIj4NCiAgICAgIDxwYXRoIGlkPSJQYXRoXzEwMTU2MyIgZGF0YS1uYW1lPSJQYXRoIDEwMTU2MyIgZD0iTTIwNC43MTUsNTcuOTNBMTAuMzE1LDEwLjMxNSwwLDEsMSwyMTUuMDMsNDcuNjE1VjU3LjkzSDIxMC45VjQ3LjYxNWE2LjE4MSw2LjE4MSwwLDEsMC02LjE4MSw2LjE4MVoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xNTUuNzYzIC0yOS44ODcpIiBmaWxsPSIjMDkxNTFkIi8+DQogICAgICA8cGF0aCBpZD0iUGF0aF8xMDE1NjQiIGRhdGEtbmFtZT0iUGF0aCAxMDE1NjQiIGQ9Ik01MzMuNjE1LDU3LjkzQTEwLjMxNSwxMC4zMTUsMCwxLDEsNTQzLjkzLDQ3LjYxNXYyLjA2N0g1MzMuNjE1VjQ1LjU0OGg1LjgyM2E2LjE4MSw2LjE4MSwwLDEsMC01LjgyMyw4LjI0OFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC00MTkuMjkzIC0yOS44ODcpIiBmaWxsPSIjMDkxNTFkIi8+DQogICAgICA8cGF0aCBpZD0iUGF0aF8xMDE1NjUiIGRhdGEtbmFtZT0iUGF0aCAxMDE1NjUiIGQ9Ik00MTkuNDE1LDY4Ljk4VjY0Ljg0NmE2LjIsNi4yLDAsMCwwLDYuMTgxLTYuMTgxVjQ3LjUzNWE2LjE4MSw2LjE4MSwwLDEsMC02LjE4MSw2LjE4MVY1Ny44M0ExMC4zMTUsMTAuMzE1LDAsMSwxLDQyOS43Myw0Ny41MTV2MTEuMTNBMTAuMzE1LDEwLjMxNSwwLDAsMSw0MTkuNDE1LDY4Ljk4IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzI3Ljc5MSAtMjkuODA2KSIgZmlsbD0iIzA5MTUxZCIvPg0KICAgICAgPHBhdGggaWQ9IlBhdGhfMTAxNTY2IiBkYXRhLW5hbWU9IlBhdGggMTAxNTY2IiBkPSJNODUsNTcuOTNIODAuODgxVjQ3LjYxNUE2LjIsNi4yLDAsMCwwLDc0LjcsNDEuNDM0VjM3LjNBMTAuMzE1LDEwLjMxNSwwLDAsMSw4NS4wMTUsNDcuNjE1WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTU5Ljg1MyAtMjkuODg3KSIgZmlsbD0iIzA5MTUxZCIvPg0KICAgICAgPHBhdGggaWQ9IlBhdGhfMTAxNTY3IiBkYXRhLW5hbWU9IlBhdGggMTAxNTY3IiBkPSJNMTQ0LjYxNCw1Ny45M0gxNDAuNVY0Ny42MTVBMTAuMzE1LDEwLjMxNSwwLDAsMSwxNTAuODE1LDM3LjN2NC4xMzRhNi4yLDYuMiwwLDAsMC02LjE4MSw2LjE4MVoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xMTIuNTc1IC0yOS44ODcpIiBmaWxsPSIjMDkxNTFkIi8+DQogICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlXzk4NTEiIGRhdGEtbmFtZT0iUmVjdGFuZ2xlIDk4NTEiIHdpZHRoPSI0LjExNCIgaGVpZ2h0PSIyMC42MTYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcuODMxIDcuNDEzKSIgZmlsbD0iIzA5MTUxZCIvPg0KICAgICAgPHBhdGggaWQ9IlBhdGhfMTAxNTY4IiBkYXRhLW5hbWU9IlBhdGggMTAxNTY4IiBkPSJNMzU3LjAxNSw1Ny45M2gtNC4xMzRWNDcuNjE1YTYuMiw2LjIsMCwwLDAtNi4xODEtNi4xODFWMzcuM2ExMC4zMTUsMTAuMzE1LDAsMCwxLDEwLjMxNSwxMC4zMTVaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjc3Ljc5MyAtMjkuODg3KSIgZmlsbD0iIzA5MTUxZCIvPg0KICAgICAgPHJlY3QgaWQ9IlJlY3RhbmdsZV85ODUyIiBkYXRhLW5hbWU9IlJlY3RhbmdsZSA5ODUyIiB3aWR0aD0iNC4xMTQiIGhlaWdodD0iMjAuNjE2IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MS45MTEgNy40MTMpIiBmaWxsPSIjMDkxNTFkIi8+DQogICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlXzk4NTMiIGRhdGEtbmFtZT0iUmVjdGFuZ2xlIDk4NTMiIHdpZHRoPSI0LjExNCIgaGVpZ2h0PSIyMC42MTYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuNDE3IDcuNDEzKSIgZmlsbD0iIzA5MTUxZCIvPg0KICAgICAgPHBhdGggaWQ9IlBhdGhfMTAxNTY5IiBkYXRhLW5hbWU9IlBhdGggMTAxNTY5IiBkPSJNNS4wMjksMi40NjRBMi40NjUsMi40NjUsMCwxLDEsNC4zLjcxNGEyLjQ2NSwyLjQ2NSwwLDAsMSwuNzI5LDEuNzUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0wLjA4IDApIiBmaWxsPSIjMDkxNTFkIi8+DQogICAgICA8cGF0aCBpZD0iUGF0aF8xMDE1NzAiIGRhdGEtbmFtZT0iUGF0aCAxMDE1NzAiIGQ9Ik02MzcuMTA1LDE5Ljc1M2E0LjM1Myw0LjM1MywwLDEsMS00LjM1My00LjM1Myw0LjM1Myw0LjM1MywwLDAsMSw0LjM1Myw0LjM1M1oiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC01MDMuNTA1IC0xMi4zMzkpIiBmaWxsPSJub25lIiBzdHJva2U9IiMwOTE1MWQiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLXdpZHRoPSIwLjM5OCIvPg0KICAgICAgPHBhdGggaWQ9IlBhdGhfMTAxNTcxIiBkYXRhLW5hbWU9IlBhdGggMTAxNTcxIiBkPSJNNjQ0Ljk0MywzMC43ODFsLS42NzYtMS4yMTJoLS45OTRWMzAuOEg2NDIuM1YyNi40ODhoMS44NjhhMS45NDgsMS45NDgsMCwwLDEsMS4yOTIuNCwxLjM3MSwxLjM3MSwwLDAsMSwuNDU3LDEuMDkzLDEuNjUsMS42NSwwLDAsMS0uMi44NTUsMS4zMTIsMS4zMTIsMCwwLDEtLjYuNTM3bC45MTQsMS40MTFabS0xLjY3LTIuMDI3aC44OTRhLjkzNC45MzQsMCwwLDAsLjYxNi0uMTc5LjY3Ni42NzYsMCwwLDAsLjIxOS0uNTU3LjY1Ni42NTYsMCwwLDAtLjIxOS0uNTM3Ljk1NC45NTQsMCwwLDAtLjYxNi0uMTc5aC0uODk0WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTUxNC42NDIgLTIxLjIyMSkiIGZpbGw9IiMwOTE1MWQiLz4NCiAgICA8L2c+DQogIDwvZz4NCjwvc3ZnPg0K" width="134" height="39" alt="Inrange"></a>
+      <div class="session-tag"><span class="status-dot" aria-hidden="true"></span><span id="source-name">Demo session</span><span id="club-tag"></span></div>
+      <button class="button" id="share" type="button" aria-haspopup="dialog">Share results</button>
+      <label class="button upload"><span aria-hidden="true">↥</span> Import<input type="file" id="upload" aria-label="Import a CSV or results file" accept=".csv,text/csv,.json,application/json"></label>
+    </div>
+  </header>
+  <main>
+    <p id="message" role="status" hidden></p>
+    <div class="workspace">
+      <section class="chart-card" aria-labelledby="chart-title">
+        <div class="chart-header">
+          <h1 id="chart-title">Shot map</h1>
+          <div class="chart-view-controls">
+            <label class="club-filter" for="club-filter">Club
+              <select id="club-filter"><option value="">All clubs</option></select>
+            </label>
+            <div class="segments" role="group" aria-label="Chart view"><button data-view="range" class="active" aria-pressed="true">Top</button><button data-view="side" aria-pressed="false">Side</button><button data-view="sequence" aria-pressed="false">Shot sequence</button></div>
+          </div>
+        </div>
+        <div class="chart-tools">
+          <div class="legend"><span class="legend-dot"></span><span id="legend-label">Carry distance</span><span class="legend-selected"></span><span>Selected shot</span></div>
+          <div class="chart-options">
+            <label class="show-all" id="show-all-option"><input type="checkbox" id="show-all"> Show all</label>
+            <div class="segments small" aria-label="Distance measurement"><button data-metric="carry" class="active" aria-pressed="true">Carry</button><button data-metric="total" aria-pressed="false">Total</button></div>
+          </div>
+        </div>
+        <div id="chart" class="chart" aria-label="Interactive shot distance graph"></div>
+        <div class="chart-caption"><span id="chart-note">Sideways position is unknown. All shots are aligned to the aim line to show distance only.</span><div class="segments small units" aria-label="Distance units"><button data-unit="m" class="active" aria-pressed="true">m</button><button data-unit="yd" aria-pressed="false">yd</button></div></div>
+      </section>
+      <aside class="detail-card" aria-labelledby="detail-title"><div class="detail-head"><p class="eyebrow">SELECTED SHOT</p><div class="arrows"><button id="prev" aria-label="Previous shot">←</button><button id="next" aria-label="Next shot">→</button></div></div><div id="detail" aria-live="polite"></div><div class="detail-foot"><span class="tiny-ball"></span><p>Choose a dot or a shot below<br>to explore the numbers.</p></div></aside>
+    </div>
+    <section class="summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">Session summary</h2>
+      <div class="stats" id="stats"></div>
+    </section>
+    <section class="shots-card" aria-labelledby="shots-title"><div class="shots-heading"><div><p class="eyebrow">THE FULL SESSION</p><h2 id="shots-title">One swing at a time</h2></div><span class="muted" id="shot-count"></span></div><div class="table-scroll"><table><thead><tr><th scope="col">Shot</th><th scope="col">Club</th><th scope="col" id="carry-heading">Carry (m)</th><th scope="col" id="total-heading">Total (m)</th><th scope="col">Landing offset</th><th scope="col">Launch direction</th><th scope="col" class="csv-only">Ball speed (kph)</th><th scope="col" id="apex-heading">Apex (m)</th><th scope="col" class="csv-only">Curve*</th></tr></thead><tbody id="shot-table"></tbody></table></div><p class="table-note csv-only">*Curve is shown as exported. It describes bend, and does not locate a shot left or right of the aim line.</p></section>
+    <footer><button id="reset" class="text-button" hidden>Restore demo session</button></footer>
+  </main>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <h2 id="share-title">Share results</h2>
+    <p id="share-note"></p>
+    <div id="share-link-controls" hidden>
+      <label class="sr-only" for="share-link">Results link</label>
+      <input id="share-link" type="url" readonly>
+      <button class="button" id="copy-share-link" type="button">Copy link</button>
+    </div>
+    <p id="share-status" role="status"></p>
+    <div class="share-actions">
+      <a class="button" id="download-results" download="inrange-results.json">Download results</a>
+      <form method="dialog"><button class="button" autofocus>Done</button></form>
+    </div>
+  </dialog>
+  <script>window.INITIAL_FILENAME = 'Demo session';
+
+// Fictional shots to make the charts usable before a CSV is imported.
+window.INITIAL_ROWS = [
+  ['7i', 134, 151, 17, 153, 18, '2R', '6R', 140, '1R'],
+  ['PW',  78,  86, 12, 118, 26, '1L', '2L',  85, '1L'],
+  ['7i', 128, 147, 16, 151, 20, '1R', '5R', 140, '0'],
+  ['PW',  66,  75,  0, 101, 21, '3L', '5L',  85, '2L'],
+  ['7i', 123, 143, 14, 150, 19, '1L', '3R', 140, '2R'],
+  ['PW',  83,  96, 10, 119, 23, '5R', '7L',  85, '3L']
+].map(([club, carry, total, apex, speed, launch, direction, offset, target, curve], index) => ({
+  'Shot #': String(index + 1),
+  Club: club,
+  'Carry Dist. Range (m)': carry,
+  'Total Dist. Range (m)': total,
+  'Apex (m)': apex,
+  'Ball Speed (kph)': speed,
+  'Launch Angle (deg)': launch,
+  'Launch Direction': direction,
+  'From Centre (m)': offset,
+  'Target (m)': target,
+  Curve: curve
+}));
+</script><script>(function(root) {
+  'use strict';
+  function signedSide(value) {
+    if(value == null || String(value).trim()==='')return null;
+    const match=String(value).trim().match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*°?\s*([LR])?$/i);
+    if(!match)return null;
+    const n=Number(match[1]);
+    return match[2] ? Math.abs(n)*(match[2].toUpperCase()==='L'?-1:1) : n;
+  }
+  function landingPoint(distance,offset) {
+    if(distance===null || !Number.isFinite(distance) || distance<0)return null;
+    if(offset===null)return {x:0,y:distance,known:false};
+    if(!Number.isFinite(offset) || Math.abs(offset)>distance)return null;
+    return {x:offset,y:Math.sqrt(Math.max(0,distance*distance-offset*offset)),known:true};
+  }
+  function totalPoint(carry,offset,total) {
+    if(total===null || !Number.isFinite(total) || total<0)return null;
+    if(carry===null || carry<=0 || offset===null)return {...landingPoint(total,null),estimated:true};
+    const landing=landingPoint(carry,offset);
+    if(!landing)return null;
+    const ratio=total/carry;
+    return {x:landing.x*ratio,y:landing.y*ratio,known:true,estimated:true};
+  }
+  function topFlight(carry, offset, direction) {
+    const landing = landingPoint(carry, offset);
+    if (!landing?.known || landing.y <= 0 || !Number.isFinite(direction) || Math.abs(direction) >= 90) return null;
+    const forward = landing.y / 2;
+    return {
+      control: {x: forward * Math.tan(direction * Math.PI / 180), y: forward},
+      landing
+    };
+  }
+
+  function sideFlight(carry, apex, launch) {
+    if (!Number.isFinite(carry) || carry <= 0 || !Number.isFinite(apex) || apex <= 0 ||
+        !Number.isFinite(launch) || launch < 0 || launch >= 90) return null;
+
+    const slope = Math.tan(launch * Math.PI / 180);
+    // Keep the ascent controls below the apex while matching the launch slope.
+    const peakDistance = slope > 0 ? Math.min(carry * 0.55, 3 * apex / slope) : carry * 0.55;
+    const descentDistance = carry - peakDistance;
+    return {
+      ascent: [{x: peakDistance / 3, y: slope * peakDistance / 3}, {x: peakDistance * 2 / 3, y: apex}],
+      peak: {x: peakDistance, y: apex},
+      descent: [{x: peakDistance + descentDistance / 3, y: apex}, {x: carry - descentDistance / 3, y: apex * 0.55}],
+      landing: {x: carry, y: 0}
+    };
+  }
+
+  const api={signedSide,landingPoint,totalPoint,topFlight,sideFlight};
+  if(typeof module!=='undefined' && module.exports)module.exports=api;
+  else root.ShotMath=api;
+})(typeof window!=='undefined'?window:this);
+</script><script>(function (root) {
+  'use strict';
+
+  const hashPrefix = '#session=';
+  const fileSizeLimit = 16 * 1024 * 1024;
+  const linkSizeLimit = 16_000;
+  const measurements = ['carry', 'total', 'apex', 'launch', 'direction', 'offset', 'target'];
+  const fields = ['id', 'club', ...measurements];
+  const chartFields = shot => Object.fromEntries(fields.map(field => [field, shot[field]]));
+
+  function serialize(shots) {
+    return JSON.stringify({version: 1, shots: shots.map(chartFields)});
+  }
+
+  function deserialize(json) {
+    const data = JSON.parse(json);
+    if (data?.version !== 1 || !Array.isArray(data.shots) || !data.shots.length || data.shots.length > 2000) {
+      throw new Error('Unrecognized results format.');
+    }
+
+    return data.shots.map(shot => {
+      if (typeof shot?.id !== 'string' || typeof shot.club !== 'string' ||
+          !measurements.every(field => shot[field] === null || Number.isFinite(shot[field])) ||
+          (shot.carry === null && shot.total === null) || shot.carry < 0 || shot.total < 0) {
+        throw new Error('Invalid shot in shared results.');
+      }
+      return chartFields(shot);
+    });
+  }
+
+  async function encodeLink(json) {
+    if (typeof CompressionStream === 'undefined') return null;
+    const file = new Blob([json]);
+    if (file.size > fileSizeLimit) return null;
+    const stream = file.stream().pipeThrough(new CompressionStream('gzip'));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    if (bytes.length > linkSizeLimit * 3 / 4) return null;
+    const base64 = btoa(String.fromCharCode(...bytes));
+    return hashPrefix + 'v1.' + base64.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  }
+
+  async function decodeLink(hash) {
+    const prefix = hashPrefix + 'v1.';
+    const payload = hash.slice(prefix.length);
+    if (!hash.startsWith(prefix) || payload.length > linkSizeLimit || !/^[A-Za-z0-9_-]+$/.test(payload)) {
+      throw new Error('Invalid results link.');
+    }
+
+    const bytes = Uint8Array.from(atob(payload.replaceAll('-', '+').replaceAll('_', '/')), char => char.charCodeAt(0));
+    let size = 0;
+    const limitSize = new TransformStream({
+      transform(chunk, controller) {
+        size += chunk.byteLength;
+        if (size > fileSizeLimit) throw new Error('Shared results are too large.');
+        controller.enqueue(chunk);
+      }
+    });
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).pipeThrough(limitSize);
+    return deserialize(await new Response(stream).text());
+  }
+
+  root.ShotShare = {hashPrefix, fileSizeLimit, serialize, deserialize, encodeLink, decodeLink};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script><script>'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sessionShots = normalize(window.INITIAL_ROWS);
+let shots = sessionShots, selected = shots.length - 1, view = 'range', metric = 'carry', unit = 'm';
+let clubFilter = '';
+let showAll = false;
+let sessionSource = 'csv';
+const share = window.ShotShare;
+function numeric(value) { if (value == null || String(value).trim() === '' || value === '--') return null; const n = Number(String(value).replace(/°/g,'')); return Number.isFinite(n) ? n : null; }
+function normalize(rows) { return rows.map((r,i) => ({id:r['Shot #'] || String(i+1),club:r.Club || 'Unknown',carry:numeric(r['Carry Dist. Range (m)']),total:numeric(r['Total Dist. Range (m)']),apex:numeric(r['Apex (m)']),speed:numeric(r['Ball Speed (kph)']),launch:numeric(r['Launch Angle (deg)']),direction:ShotMath.signedSide(r['Launch Direction']),offset:ShotMath.signedSide(r['From Centre (m)']),target:numeric(r['Target (m)']),curve:r.Curve || '—'})).map(s=>({...s,carry:s.carry!==null&&s.carry>=0?s.carry:null,total:s.total!==null&&s.total>=0?s.total:null})).filter(r => r.carry!==null || r.total!==null); }
+const convert = n => n == null ? null : n * (unit === 'yd' ? 1.0936132983 : 1);
+const fmt = (n,d=0) => n == null ? '—' : Number(n).toFixed(d);
+const dist = (n,d=0) => fmt(convert(n),d);
+const average = values => values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
+const clubName = s => /^\d+i$/i.test(s) ? s.slice(0,-1)+'-iron' : s;
+const sideLabel = (n,angle=false) => n===null?'Unknown':n===0?(angle?'0° · straight':'On centre'):fmt(angle?Math.abs(n):convert(Math.abs(n)))+(angle?'°':' '+unit)+' '+(n<0?'left':'right');
+const mapPoint = s => metric==='total'?ShotMath.totalPoint(s.carry,s.offset,s.total):ShotMath.landingPoint(s.carry,s.offset);
+function stat(label,value,suffix,sub) { return `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}<small>${suffix}</small></div><div class="stat-sub">${sub}</div></div>`; }
+function renderClubSelector() {
+  const counts = new Map();
+  for (const shot of sessionShots) counts.set(shot.club, (counts.get(shot.club) || 0) + 1);
+  const options = [...counts].map(([club, count]) =>
+    `<option value="${esc(club)}">${esc(clubName(club))} (${count})</option>`
+  );
+  const selector = $('#club-filter');
+  selector.innerHTML = '<option value="">All clubs</option>' + options.join('');
+  selector.value = clubFilter;
+}
+
+function filterByClub(club) {
+  const currentShot = shots[selected];
+  clubFilter = sessionShots.some(shot => shot.club === club) ? club : '';
+  shots = clubFilter ? sessionShots.filter(shot => shot.club === clubFilter) : sessionShots;
+  selected = Math.max(0, shots.indexOf(currentShot));
+  $('.table-scroll').scrollTop = 0;
+  render();
+}
+
+function loadSession(imported, filename, source = 'csv') {
+  sessionShots = imported;
+  sessionSource = source;
+  shots = sessionShots;
+  clubFilter = '';
+  selected = shots.length - 1;
+  $('#source-name').textContent = filename;
+  if (!shots.some(shot => shot[metric] !== null)) metric = metric === 'carry' ? 'total' : 'carry';
+  render();
+}
+
+function render() {
+  renderClubSelector();
+  $('main').classList.toggle('shared-results', sessionSource !== 'csv');
+  const hasOffsets=shots.some(s=>s.offset!==null);
+  const carries = shots.map(s=>s.carry).filter(n=>n!==null), clubs=[...new Set(shots.map(s=>s.club))];
+  let stats = stat(clubFilter?'Shots shown':'Shots in session',shots.length,'',clubs.length===1?esc(clubName(clubs[0]))+' throughout':clubs.length+' clubs') + stat('Average carry',dist(average(carries),1),unit,'Across '+carries.length+' measured shots') + stat('Longest carry',dist(carries.length?Math.max(...carries):null),unit,clubFilter?'Best carry for selected club':'Best carry of the session');
+  if (sessionSource === 'csv') {
+    const speeds = shots.map(s => s.speed).filter(n => n !== null);
+    stats += stat('Average ball speed', fmt(average(speeds), 1), 'kph', 'Across ' + speeds.length + ' measured shots');
+  }
+  $('#stats').innerHTML = stats;
+  const sessionClubs = [...new Set(sessionShots.map(shot => shot.club))];
+  $('#club-tag').textContent=sessionClubs.length===1?clubName(sessionClubs[0]):sessionClubs.length+' clubs';
+  $('#shot-count').textContent=clubFilter?shots.length+' of '+sessionShots.length+' shots':shots.length+' shots';
+  $('#carry-heading').textContent=`Carry (${unit})`; $('#total-heading').textContent=`Total (${unit})`; $('#apex-heading').textContent=`Apex (${unit})`;
+  $('#legend-label').textContent=view==='range'&&hasOffsets?(metric==='total'?'Total · estimated positions':'First landing'):metric==='carry'?'Carry distance':'Total distance';
+  const viewTitles = {
+    range: 'Shot map',
+    side: 'Ball flight from the side',
+    sequence: 'Shot sequence'
+  };
+  $('#chart-title').textContent = viewTitles[view];
+  $('[data-metric="total"]').title = view === 'range' && hasOffsets
+    ? 'Show total distance with estimated final left/right positions.' : '';
+  document.querySelectorAll('[data-view]').forEach(b=>active(b,b.dataset.view===view));document.querySelectorAll('[data-metric]').forEach(b=>active(b,b.dataset.metric===metric));document.querySelectorAll('[data-unit]').forEach(b=>active(b,b.dataset.unit===unit));
+  renderChart(); renderDetail(); renderTable();
+}
+function active(button,isActive) {button.classList.toggle('active',isActive);button.setAttribute('aria-pressed',String(isActive));}
+function select(index,fromTable=false) { selected=Math.max(0,Math.min(shots.length-1,index));renderChart();renderDetail();renderTable();if(fromTable && window.innerWidth<741) $('#chart').scrollIntoView({behavior:'smooth',block:'center'}); }
+function renderDetail() {
+  const s=shots[selected];if(!s)return;
+  const estimate=metric==='total'&&view==='range'?mapPoint(s):null;
+  $('#detail').innerHTML=`<h2 id="detail-title">Shot ${esc(s.id)}</h2><span class="club-pill">${esc(clubName(s.club))}</span><div class="distance-main"><div class="distance">${dist(s[metric])} <small>${unit}</small></div><div class="distance-label">${metric==='carry'?'Carry · first landing':'Total · including rollout'}</div></div><dl class="detail-grid"><div><dt>${metric==='carry'?'Total distance':'Carry distance'}</dt><dd>${dist(s[metric==='carry'?'total':'carry'])} <small>${unit}</small></dd></div><div class="csv-only"><dt>Ball speed</dt><dd>${fmt(s.speed)} <small>kph</small></dd></div><div><dt>Apex</dt><dd>${dist(s.apex)} <small>${unit}</small></dd></div><div><dt>Launch angle</dt><dd>${fmt(s.launch)}<small>°</small></dd></div></dl><div class="position-note"><span aria-hidden="true">↗</span><div><strong>${s.offset===null?'Landing offset unavailable':sideLabel(s.offset)+' at landing'}</strong>Launch direction: ${sideLabel(s.direction,true)}.<span class="csv-only"><br>Curve recorded: ${esc(s.curve ?? '—')}.${s.offset===null?' Curve alone doesn’t give landing direction.':''}</span></div></div>`;
+  if(estimate&&estimate.known)$('#detail').innerHTML+=`<p class="estimate-note">Estimated final position: <strong>${sideLabel(estimate.x)}</strong>. Assumes rollout continues along the bay-to-landing direction.</p>`;
+  $('#prev').disabled=selected===0;$('#next').disabled=selected===shots.length-1;
+}
+function renderTable() {
+  const box=$('.table-scroll'),scroll=box.scrollTop;
+  $('#shot-table').innerHTML=shots.map((s,i)=>`<tr class="${i===selected?'selected':''}"><td><button class="shot-link" data-index="${i}" aria-label="Select shot ${esc(s.id)}" ${i===selected?'aria-current="true"':''}>${i===selected?'<span class="row-dot"></span>':''}#${esc(s.id)}</button></td><td>${esc(s.club)}</td><td>${dist(s.carry)}</td><td>${dist(s.total)}</td><td>${sideLabel(s.offset)}</td><td>${sideLabel(s.direction,true)}</td><td class="csv-only">${fmt(s.speed)}</td><td>${dist(s.apex)}</td><td class="csv-only">${esc(s.curve ?? '—')}</td></tr>`).join('');
+  box.scrollTop=scroll;
+}
+
+function flightCaption(shot, flight) {
+  if (view === 'sequence') return 'Each dot is one shot, in the order you hit it. The dashed line is the session average.';
+  if (view === 'side') {
+    const note = flight
+      ? 'Estimated flight uses launch angle, apex height, and carry. Height and distance use separate scales.'
+      : 'The selected shot needs a launch angle, positive apex height, and carry distance to draw a side arc.';
+    return metric === 'total' && flight && shot.total > shot.carry ? note + ' Dashes show the estimated rollout.' : note;
+  }
+
+  const notes = [];
+  if (flight) notes.push('Estimated flight starts in the recorded launch direction and bends toward the first landing.');
+  else notes.push('The selected shot needs a launch direction, carry distance, and landing offset to draw a top arc.');
+  if (metric === 'total' && mapPoint(shot)?.known) notes.push('Estimated final positions assume straight rollout along the bay-to-landing line.');
+  if (shots.some(s => mapPoint(s)?.known === false)) notes.push('Shots with unknown sideways positions are aligned to the aim line.');
+  return notes.join(' ');
+}
+
+function flightPath(path, isSelected) {
+  const selectedClass = isSelected ? ' is-selected' : '';
+  return `<path class="flight-arc${selectedClass}" d="${path}"/>`;
+}
+
+function rolloutLine(from, to, isSelected) {
+  const selectedClass = isSelected ? ' is-selected' : '';
+  return `<line class="flight-rollout${selectedClass}" x1="${from[0]}" y1="${from[1]}" x2="${to[0]}" y2="${to[1]}" stroke="#b52264" stroke-width="1.2" stroke-dasharray="5 4" pointer-events="none"/>`;
+}
+
+function renderChart() {
+  const shot = shots[selected];
+  const topFlight = s => ShotMath.topFlight(s.carry, s.offset, s.direction);
+  const sideFlight = s => ShotMath.sideFlight(s.carry, s.apex, s.launch);
+  const flightShots = showAll ? [...shots.filter(s => s !== shot), shot] : [shot];
+  const selectedFlight = view === 'range' ? topFlight(shot) : view === 'side' ? sideFlight(shot) : null;
+  $('#show-all-option').hidden = view === 'sequence';
+  $('#chart-note').textContent = flightCaption(shot, selectedFlight);
+
+  const card = $('.chart-card');
+  const cardTop = card.getBoundingClientRect().top + window.scrollY;
+  const bottomGap = 16;
+  card.style.minHeight = `${Math.max(0, window.innerHeight - cardTop - bottomGap)}px`;
+  const chart = $('#chart');
+  const W = chart.clientWidth;
+  const H = chart.clientHeight;
+  const pad = {l:45,r:26,t:55,b:65};
+  const bottom = H - pad.b;
+  const plotH = bottom - pad.t;
+  if (plotH <= 0 || W <= pad.l + pad.r) return;
+  const vals=shots.map(s=>convert(s[metric])).filter(n=>n!==null);
+  const targets=view==='range'?shots.map(s=>convert(s.target)).filter(n=>n!==null&&n>=0):[];
+  const carryExtent = view === 'sequence' ? [] : shots.map(s => convert(s.carry) ?? 0);
+  const max=Math.max(20,Math.ceil(Math.max(0,...vals,...targets,...carryExtent)*1.14/20)*20);
+  const maxOffset = view === 'range' ? Math.max(10, ...shots.map(s => {
+    const arc = topFlight(s);
+    return convert(Math.max(Math.abs(mapPoint(s)?.x ?? 0), Math.abs(s.offset ?? 0), Math.abs(arc?.control.x ?? 0)));
+  })) : 0;
+  const scale=view==='range'?Math.min(plotH/max,(W-pad.l-pad.r)/(2*(maxOffset+8))):plotH/max;
+  if (!Number.isFinite(max) || !Number.isFinite(scale) || scale <= 0) {
+    chart.innerHTML = '';
+    return;
+  }
+  const y=n=>bottom-n*scale;
+  const step=max>160?Math.max(40, Math.ceil(max / 800) * 40):20;
+  const chartName = {range: 'Top view of estimated ball flight', side: 'Side view of estimated ball flight', sequence: 'Shot sequence distance graph'}[view];
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="${chartName}, ${unit}. Use the shot list below to select individual shots.">`;
+  svg+=`<defs><pattern id="stripes" width="${W}" height="${plotH/6}" patternUnits="userSpaceOnUse"><rect width="${W}" height="${plotH/12}" fill="#f2e6f0" fill-opacity=".6"/></pattern></defs><rect x="0" y="${pad.t}" width="${W}" height="${plotH}" fill="url(#stripes)"/>`;
+  if (view !== 'side') {
+  for(let n=0;n<=max;n+=step)svg+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(n)}" y2="${y(n)}" stroke="#e8d9e5" stroke-dasharray="${n?'3 5':'0'}"/><text x="${pad.l-15}" y="${y(n)+4}" text-anchor="end" fill="#785e74" font-size="10">${n}</text>`;
+  svg+=`<text x="${pad.l-15}" y="${pad.t-21}" text-anchor="end" fill="#785e74" font-size="10">${unit}</text>`;
+  }
+  let position;
+  if(view==='range') {
+    const mid=(pad.l+W-pad.r)/2;
+    const x=n=>mid+n*scale;
+    position=s=>{const p=mapPoint(s);return p?[x(convert(p.x)),y(convert(p.y))]:null;};
+    const lateralBound=(W-pad.l-pad.r)/2/scale;
+    if (!Number.isFinite(lateralBound)) {
+      chart.innerHTML = '';
+      return;
+    }
+    const lateralStep=Math.max(20, Math.ceil(lateralBound / 200) * 20);
+    for(let n=Math.ceil(-lateralBound/lateralStep)*lateralStep;n<=lateralBound;n+=lateralStep){svg+=`<line x1="${x(n)}" x2="${x(n)}" y1="${pad.t}" y2="${bottom}" stroke="#e8d9e5" stroke-dasharray="3 5"/><text x="${x(n)}" y="${bottom+17}" text-anchor="middle" fill="#785e74" font-size="10">${n===0?'0':Math.abs(n)+(n<0?'L':'R')}</text>`;}
+    svg+=`<line x1="${mid}" x2="${mid}" y1="${pad.t-5}" y2="${bottom}" stroke="#bf92b2" stroke-dasharray="4 6"/><path d="M ${mid-4} 24 L ${mid} 17 L ${mid+4} 24" fill="none" stroke="#765271" stroke-width="1.5"/><text x="${mid}" y="39" text-anchor="middle" font-size="10" letter-spacing="2" fill="#765271">FRONT OF BAY</text><text x="${pad.l+10}" y="${bottom+46}" font-size="10" fill="#785e74">LEFT (${unit})</text><text x="${W-pad.r-10}" y="${bottom+46}" text-anchor="end" font-size="10" fill="#785e74">RIGHT (${unit})</text><rect x="${mid-34}" y="${bottom+28}" width="68" height="27" rx="5" fill="#4e294a"/><circle cx="${mid-15}" cy="${bottom+41}" r="3" fill="#f9b9d7"/><text x="${mid+6}" y="${bottom+45}" text-anchor="middle" font-size="10" fill="#fff3fa">YOU</text>`;
+    const project = p => [x(convert(p.x)), y(convert(p.y))];
+    for (const flightShot of flightShots) {
+      const topArc = topFlight(flightShot);
+      if (!topArc) continue;
+      const isSelected = flightShot === shot;
+      const landing = project(topArc.landing);
+      svg += flightPath(`M ${mid} ${bottom} Q ${project(topArc.control).join(' ')} ${landing.join(' ')}`, isSelected);
+      if (metric === 'total' && flightShot.total > flightShot.carry) {
+        svg += rolloutLine(landing, position(flightShot), isSelected);
+        if (isSelected) svg += `<circle cx="${landing[0]}" cy="${landing[1]}" r="3" fill="#fff" stroke="#b52264"><title>First landing</title></circle>`;
+      }
+    }
+    if(shot.target!==null&&shot.target>=0){const ty=y(convert(shot.target));svg+=`<circle cx="${mid}" cy="${ty}" r="6" fill="none" stroke="#ab638f"/><circle cx="${mid}" cy="${ty}" r="2" fill="#ab638f"/><text x="${mid+13}" y="${ty+4}" fill="#7b4e73" font-size="10">Target ${dist(shot.target)} ${unit}</text>`;}
+  } else if (view === 'side') {
+    const tallest = Math.max(0, ...shots.map(s => convert(s.apex) ?? 0));
+    const heightStep = Math.max(1, Math.ceil(tallest / 5));
+    const maxHeight = Math.max(heightStep, Math.ceil(tallest / heightStep * 1.25) * heightStep);
+    if (!Number.isFinite(maxHeight)) {
+      chart.innerHTML = '';
+      return;
+    }
+    const x = n => pad.l + n / max * (W - pad.l - pad.r);
+    const heightY = n => bottom - n / maxHeight * plotH;
+    const project = p => [x(convert(p.x)), heightY(convert(p.y))];
+    position = s => [x(convert(s[metric])), bottom];
+
+    svg += `<text x="${pad.l}" y="34" fill="#765271" font-size="10" letter-spacing="1">HEIGHT (${unit})</text>`;
+    for (let n = 0; n <= maxHeight; n += heightStep) {
+      const gy = heightY(n);
+      svg += `<line x1="${pad.l}" x2="${W-pad.r}" y1="${gy}" y2="${gy}" stroke="#e8d9e5" stroke-dasharray="${n ? '3 5' : '0'}"/><text x="${pad.l-12}" y="${gy+4}" text-anchor="end" fill="#785e74" font-size="10">${n}</text>`;
+    }
+    for (let n = 0; n <= max; n += step) {
+      svg += `<line x1="${x(n)}" x2="${x(n)}" y1="${pad.t}" y2="${bottom}" stroke="#e8d9e5" stroke-dasharray="3 5"/><text x="${x(n)}" y="${bottom+21}" text-anchor="middle" fill="#785e74" font-size="10">${n}</text>`;
+    }
+    svg += `<text x="${(pad.l+W-pad.r)/2}" y="${bottom+46}" text-anchor="middle" fill="#765271" font-size="10" letter-spacing="1">DISTANCE (${unit})</text>`;
+
+    const coordinates = p => project(p).join(' ');
+    for (const flightShot of flightShots) {
+      const sideArc = sideFlight(flightShot);
+      if (!sideArc) continue;
+      const isSelected = flightShot === shot;
+      svg += flightPath(`M ${pad.l} ${bottom} C ${sideArc.ascent.map(coordinates).join(' ')} ${coordinates(sideArc.peak)} C ${sideArc.descent.map(coordinates).join(' ')} ${coordinates(sideArc.landing)}`, isSelected);
+      if (isSelected) {
+        const [peakX, peakY] = project(sideArc.peak);
+        svg += `<circle cx="${peakX}" cy="${peakY}" r="3.5" fill="#fff" stroke="#b52264"/><text x="${peakX}" y="${peakY-12}" text-anchor="middle" fill="#872958" font-size="11">Apex ${dist(shot.apex, 1)} ${unit}</text>`;
+      }
+      if (metric === 'total' && flightShot.total > flightShot.carry) {
+        const landing = project(sideArc.landing);
+        svg += rolloutLine(landing, position(flightShot), isSelected);
+        if (isSelected) svg += `<circle cx="${landing[0]}" cy="${landing[1]}" r="3" fill="#fff" stroke="#b52264"><title>First landing</title></circle>`;
+      }
+    }
+  } else {
+    const x=i=>pad.l+(shots.length===1?.5:i/(shots.length-1))*(W-pad.l-pad.r);
+    position=(s,i)=>[x(i),y(convert(s[metric]))];
+    const avg=average(vals);
+    if(avg!==null)svg+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(avg)}" y2="${y(avg)}" stroke="#b78bac" stroke-dasharray="7 5"/><text x="${W-pad.r}" y="${pad.t-19}" text-anchor="end" fill="#7b4e73" font-size="10">Average ${fmt(avg,1)} ${unit}</text>`;
+    let path='',pen=false;shots.forEach((s,i)=>{if(s[metric]===null){pen=false;return;}const [px,py]=position(s,i);path+=`${pen?'L':'M'} ${px} ${py} `;pen=true;});
+    svg+=`<path d="${path}" stroke="#b28aa9" stroke-width="1" fill="none" opacity=".5"/>`;
+    const indices=[...new Set([0,Math.round((shots.length-1)*.25),Math.round((shots.length-1)*.5),Math.round((shots.length-1)*.75),shots.length-1])];
+    indices.forEach(i=>svg+=`<text x="${x(i)}" y="${bottom+23}" text-anchor="middle" fill="#785e74" font-size="10">${esc(shots[i].id)}</text>`);
+    svg+=`<text x="${(pad.l+W-pad.r)/2}" y="${H-14}" text-anchor="middle" fill="#785e74" letter-spacing="1.5" font-size="9">SHOT NUMBER</text>`;
+  }
+  const point=(s,i,isSelected=false)=>{if(s[metric]===null)return '';const p=position(s,i);if(!p)return '';const [x,cy]=p;return `<circle class="point" data-index="${i}" cx="${x}" cy="${cy}" r="${isSelected?6:4.5}" fill="${isSelected?'#bf256e':'#a777a2'}" fill-opacity="${isSelected?1:.65}" stroke="${isSelected?'#fff':'#895e84'}" stroke-width="${isSelected?2:.7}"><title>Shot ${esc(s.id)} · ${dist(s[metric])} ${unit} · ${view==='range'&&metric==='total'?(mapPoint(s)?.known?'estimated final position: '+sideLabel(mapPoint(s).x):'final sideways position unknown'):(s.offset===null?'sideways position unknown':sideLabel(s.offset)+' at landing')}</title></circle>`;};
+  svg+=shots.map((s,i)=>point(s,i)).join('');
+  const s=shots[selected];
+  if(s && s[metric]!==null && position(s,selected)){const [px,py]=position(s,selected),labelX=Math.max(80,Math.min(W-78,px+91)),labelY=Math.max(42,py-23);svg+=`<circle cx="${px}" cy="${py}" r="12" fill="#bf256e" opacity=".14"/>`+point(s,selected,true)+`<rect x="${labelX-68}" y="${labelY-16}" width="136" height="32" rx="5" fill="white" stroke="#ebdce7"/><text x="${labelX}" y="${labelY+4}" text-anchor="middle" fill="#563950" font-size="11">#${esc(s.id)} · ${dist(s[metric])} ${unit}</text>`;}
+  svg+='</svg>';chart.innerHTML=svg;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.view){view=b.dataset.view;render();}if(b.dataset.metric){metric=b.dataset.metric;render();}if(b.dataset.unit){unit=b.dataset.unit;render();}if(b.dataset.index!==undefined)select(Number(b.dataset.index),true);});
+$('#chart').addEventListener('click',e=>{const point=e.target.closest('[data-index]');if(point)select(Number(point.dataset.index));});
+$('#show-all').addEventListener('change', e => {
+  showAll = e.target.checked;
+  renderChart();
+});
+$('#club-filter').addEventListener('change', event => filterByClub(event.target.value));
+$('#prev').onclick=()=>select(selected-1);$('#next').onclick=()=>select(selected+1);
+function parseCSV(text) {
+  text=text.replace(/^\uFEFF/,'');const records=[];let row=[],field='',quoted=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted && text[i+1]==='"'){field+='"';i++;}else if(!quoted && field==='')quoted=true;else if(quoted)quoted=false;else throw new Error('Unexpected quote in CSV.');}else if(c===','&&!quoted){row.push(field);field='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(v=>v.trim()!==''))records.push(row);row=[];field='';}else field+=c;}
+  if(quoted)throw new Error('CSV contains an unclosed quoted field.');row.push(field);if(row.some(v=>v.trim()!==''))records.push(row);
+  if(records.length<2)throw new Error('Add a CSV with a header and at least one shot.');const headers=records.shift().map(s=>s.trim());
+  if(!headers.includes('Carry Dist. Range (m)')&&!headers.includes('Total Dist. Range (m)'))throw new Error('Use a shot export with Carry Dist. Range (m) or Total Dist. Range (m).');
+  return records.map(r=>Object.fromEntries(headers.map((h,i)=>[h,(r[i]||'').trim()])));
+}
+
+function showMessage(text = '') {
+  $('#message').textContent = text;
+  $('#message').hidden = !text;
+}
+
+function clearSharedLink() {
+  if (!window.location.hash.startsWith(share.hashPrefix)) return;
+  const url = new URL(window.location.href);
+  url.hash = '';
+  window.history.replaceState(window.history.state, '', url);
+}
+
+function restoreOriginal() {
+  clearSharedLink();
+  loadSession(normalize(window.INITIAL_ROWS), window.INITIAL_FILENAME);
+  $('#reset').hidden = true;
+  showMessage();
+}
+
+function loadSharedResults(imported, source) {
+  loadSession(imported, 'Shared results', source);
+  $('#reset').hidden = false;
+  showMessage();
+}
+
+async function openSharedLink() {
+  const hash = window.location.hash;
+  if (!hash.startsWith(share.hashPrefix)) {
+    if (sessionSource === 'link') restoreOriginal();
+    return;
+  }
+
+  try {
+    const imported = await share.decodeLink(hash);
+    if (window.location.hash === hash) loadSharedResults(imported, 'link');
+  } catch {
+    if (window.location.hash === hash) showMessage('Couldn’t open this results link. Ask for a new link or a results file.');
+  }
+}
+
+$('#upload').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (/\.json$/i.test(file.name)) {
+      if (file.size > share.fileSizeLimit) throw new Error('Please choose a results file smaller than 16 MB.');
+      const imported = share.deserialize(await file.text());
+      clearSharedLink();
+      loadSharedResults(imported, 'file');
+    } else {
+      if (file.size > 2 * 1024 * 1024) throw new Error('Please choose a CSV smaller than 2 MB.');
+      const imported = normalize(parseCSV(await file.text()));
+      if (!imported.length) throw new Error('No shots with valid range distances were found.');
+      if (imported.length > 2000) throw new Error('Please import up to 2,000 shots at a time.');
+      clearSharedLink();
+      loadSession(imported, file.name);
+      $('#reset').hidden = false;
+      showMessage(`Loaded ${sessionShots.length} shots. Your imported CSV stays in this browser.`);
+    }
+  } catch (error) {
+    showMessage(error.message);
+  }
+  event.target.value = '';
+});
+$('#reset').onclick = restoreOriginal;
+
+const shareDialog = $('#share-dialog');
+const shareNote = $('#share-note');
+const shareStatus = $('#share-status');
+const linkControls = $('#share-link-controls');
+const shareLink = $('#share-link');
+const resultsDownload = $('#download-results');
+let resultsFileUrl = '';
+
+$('#share').addEventListener('click', async () => {
+  const json = share.serialize(sessionShots);
+  const file = new Blob([json], {type: 'application/json'});
+  const fileUrl = URL.createObjectURL(file);
+  if (resultsFileUrl) URL.revokeObjectURL(resultsFileUrl);
+  resultsFileUrl = fileUrl;
+  resultsDownload.href = fileUrl;
+  shareNote.textContent = `Includes chart values for all ${sessionShots.length} shots in this session.`;
+  shareStatus.textContent = '';
+  shareLink.value = '';
+  linkControls.hidden = true;
+  shareDialog.showModal();
+
+  if (!['https:', 'http:'].includes(window.location.protocol)) {
+    shareStatus.textContent = 'Share the results file and have recipients open it with Import.';
+    return;
+  }
+
+  shareStatus.textContent = 'Preparing link…';
+  const hash = await share.encodeLink(json).catch(() => null);
+  if (!shareDialog.open || resultsFileUrl !== fileUrl) return;
+  if (!hash) {
+    shareStatus.textContent = 'Use the results file if a link is unavailable.';
+    return;
+  }
+  const url = new URL(window.location.href);
+  url.username = '';
+  url.password = '';
+  url.search = '';
+  url.hash = hash;
+  shareLink.value = url.href;
+  linkControls.hidden = false;
+  shareStatus.textContent = 'Anyone with the link can open these results.';
+});
+
+$('#copy-share-link').addEventListener('click', async () => {
+  const url = shareLink.value;
+  try {
+    await navigator.clipboard.writeText(url);
+    if (shareDialog.open && shareLink.value === url) shareStatus.textContent = 'Link copied.';
+  } catch {
+    if (!shareDialog.open || shareLink.value !== url) return;
+    shareLink.focus();
+    shareLink.select();
+    shareStatus.textContent = 'Copy the selected link.';
+  }
+});
+
+shareDialog.addEventListener('close', () => {
+  if (shareDialog.open) return;
+  URL.revokeObjectURL(resultsFileUrl);
+  resultsFileUrl = '';
+  resultsDownload.removeAttribute('href');
+});
+
+const chartSizeObserver = new ResizeObserver(renderChart);
+for (const selector of ['#chart', '.topbar', '#message']) {
+  chartSizeObserver.observe($(selector));
+}
+window.addEventListener('resize', renderChart);
+window.addEventListener('hashchange', openSharedLink);
+render();
+openSharedLink();
+</script>
+</body></html>

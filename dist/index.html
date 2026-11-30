@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore your golf practice session, one shot at a time. A forward-facing distance map and shot-by-shot graph.">
+  <meta name="theme-color" content="#f9f3f7"><title>Inrange · Shot viewer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="header-content">
+      <a class="brand" href="" aria-label="Inrange shot viewer"><img src="inrange-logo.svg" width="134" height="39" alt="Inrange"></a>
+      <div class="session-tag"><span class="status-dot" aria-hidden="true"></span><span id="source-name">Demo session</span><span id="club-tag"></span></div>
+      <button class="button" id="share" type="button" aria-haspopup="dialog">Share results</button>
+      <label class="button upload"><span aria-hidden="true">↥</span> Import<input type="file" id="upload" aria-label="Import a CSV or results file" accept=".csv,text/csv,.json,application/json"></label>
+    </div>
+  </header>
+  <main>
+    <p id="message" role="status" hidden></p>
+    <div class="workspace">
+      <section class="chart-card" aria-labelledby="chart-title">
+        <div class="chart-header">
+          <h1 id="chart-title">Shot map</h1>
+          <div class="chart-view-controls">
+            <label class="club-filter" for="club-filter">Club
+              <select id="club-filter"><option value="">All clubs</option></select>
+            </label>
+            <div class="segments" role="group" aria-label="Chart view"><button data-view="range" class="active" aria-pressed="true">Top</button><button data-view="side" aria-pressed="false">Side</button><button data-view="sequence" aria-pressed="false">Shot sequence</button></div>
+          </div>
+        </div>
+        <div class="chart-tools">
+          <div class="legend"><span class="legend-dot"></span><span id="legend-label">Carry distance</span><span class="legend-selected"></span><span>Selected shot</span></div>
+          <div class="chart-options">
+            <label class="show-all" id="show-all-option"><input type="checkbox" id="show-all"> Show all</label>
+            <div class="segments small" aria-label="Distance measurement"><button data-metric="carry" class="active" aria-pressed="true">Carry</button><button data-metric="total" aria-pressed="false">Total</button></div>
+          </div>
+        </div>
+        <div id="chart" class="chart" aria-label="Interactive shot distance graph"></div>
+        <div class="chart-caption"><span id="chart-note">Sideways position is unknown. All shots are aligned to the aim line to show distance only.</span><div class="segments small units" aria-label="Distance units"><button data-unit="m" class="active" aria-pressed="true">m</button><button data-unit="yd" aria-pressed="false">yd</button></div></div>
+      </section>
+      <aside class="detail-card" aria-labelledby="detail-title"><div class="detail-head"><p class="eyebrow">SELECTED SHOT</p><div class="arrows"><button id="prev" aria-label="Previous shot">←</button><button id="next" aria-label="Next shot">→</button></div></div><div id="detail" aria-live="polite"></div><div class="detail-foot"><span class="tiny-ball"></span><p>Choose a dot or a shot below<br>to explore the numbers.</p></div></aside>
+    </div>
+    <section class="summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">Session summary</h2>
+      <div class="stats" id="stats"></div>
+    </section>
+    <section class="shots-card" aria-labelledby="shots-title"><div class="shots-heading"><div><p class="eyebrow">THE FULL SESSION</p><h2 id="shots-title">One swing at a time</h2></div><span class="muted" id="shot-count"></span></div><div class="table-scroll"><table><thead><tr><th scope="col">Shot</th><th scope="col">Club</th><th scope="col" id="carry-heading">Carry (m)</th><th scope="col" id="total-heading">Total (m)</th><th scope="col">Landing offset</th><th scope="col">Launch direction</th><th scope="col" class="csv-only">Ball speed (kph)</th><th scope="col" id="apex-heading">Apex (m)</th><th scope="col" class="csv-only">Curve*</th></tr></thead><tbody id="shot-table"></tbody></table></div><p class="table-note csv-only">*Curve is shown as exported. It describes bend, and does not locate a shot left or right of the aim line.</p></section>
+    <footer><button id="reset" class="text-button" hidden>Restore demo session</button></footer>
+  </main>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <h2 id="share-title">Share results</h2>
+    <p id="share-note"></p>
+    <div id="share-link-controls" hidden>
+      <label class="sr-only" for="share-link">Results link</label>
+      <input id="share-link" type="url" readonly>
+      <button class="button" id="copy-share-link" type="button">Copy link</button>
+    </div>
+    <p id="share-status" role="status"></p>
+    <div class="share-actions">
+      <a class="button" id="download-results" download="inrange-results.json">Download results</a>
+      <form method="dialog"><button class="button" autofocus>Done</button></form>
+    </div>
+  </dialog>
+  <script src="data.js"></script><script src="shot-math.js"></script><script src="shot-share.js"></script><script src="app.js"></script>
+</body></html>
